@@ -2,7 +2,7 @@
 <html lang="si" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>ASM Daily Report &amp; A4 PNG Exporter</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -29,6 +29,11 @@
       transition-property: background-color, border-color, color, fill, stroke, opacity;
       transition-duration: 180ms;
       transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html, body {
+      overflow-x: hidden;
+      max-width: 100vw;
     }
 
     /* A4 Report Sheet exact proportions (Portrait A4 ratio 210mm : 297mm = 1 : 1.4142) */
@@ -70,15 +75,15 @@
     }
   </style>
 </head>
-<body class="min-h-screen bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased">
+<body class="min-h-screen bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased overflow-x-hidden">
 
   <!-- Non-blocking Toast Banner (replaces alert/confirm) -->
-  <div id="toast-banner" class="fixed top-4 right-4 z-50 hidden items-center gap-3 max-w-md px-4 py-3 rounded-2xl bg-indigo-600 text-white shadow-xl shadow-indigo-950/30 text-sm">
+  <div id="toast-banner" class="fixed top-3 right-3 left-3 sm:left-auto sm:top-4 sm:right-4 z-50 hidden items-center gap-2.5 max-w-md px-4 py-3 rounded-2xl bg-indigo-600 text-white shadow-xl shadow-indigo-950/30 text-xs sm:text-sm">
     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
     </svg>
-    <span id="toast-message" class="font-medium"></span>
-    <button id="toast-close" type="button" aria-label="Close notification" class="ml-auto p-1 rounded-lg hover:bg-white/15 cursor-pointer">
+    <span id="toast-message" class="font-medium leading-snug"></span>
+    <button id="toast-close" type="button" aria-label="Close notification" class="ml-auto p-1.5 rounded-lg hover:bg-white/15 cursor-pointer shrink-0">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
       </svg>
@@ -86,17 +91,17 @@
   </div>
 
   <!-- 1. PASSCODE GATE SCREEN (Separate Rep Passcode & Area Manager Passcode) -->
-  <section id="role-selection-screen" class="min-h-screen flex items-center justify-center px-4 py-10">
-    <div class="w-full max-w-2xl rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl p-6 sm:p-9">
-      <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
+  <section id="role-selection-screen" class="min-h-screen flex items-center justify-center px-3.5 sm:px-4 py-6 sm:py-10">
+    <div class="w-full max-w-2xl rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl p-5 sm:p-9">
+      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 sm:pb-6 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
             Private Team Access · INGCO &amp; WADFOW
           </span>
-          <h1 class="mt-2.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          <h1 class="mt-2.5 text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-snug">
             Passcode ඇතුළත් කර පිවිසෙන්න
           </h1>
-          <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p class="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
             Repලාට සහ Area Managerට වෙනම Passcode ඇත. නිවැරදි Passcode එක ඇතුළත් කළ විට අදාළ View එක විවෘත වේ.
           </p>
         </div>
@@ -104,13 +109,13 @@
         <button
           id="entry-theme-toggle"
           type="button"
-          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-medium cursor-pointer"
+          class="self-start inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-medium cursor-pointer shrink-0"
         >
           <span>Theme මාරු කරන්න</span>
         </button>
       </div>
 
-      <form id="passcode-login-form" class="mt-6 space-y-4">
+      <form id="passcode-login-form" class="mt-5 sm:mt-6 space-y-4">
         <div>
           <label for="access-passcode-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2">
             Access Passcode (Rep / Area Manager)
@@ -131,7 +136,7 @@
 
         <button
           type="submit"
-          class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white text-sm font-bold shadow-lg shadow-indigo-600/20 cursor-pointer"
+          class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white text-sm font-bold shadow-lg shadow-indigo-600/20 cursor-pointer"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
@@ -154,27 +159,45 @@
   </section>
 
   <!-- 2. MAIN WORKSPACE APPLICATION -->
-  <div id="workspace-app" class="hidden min-h-screen">
-    <!-- Top Bar -->
-    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <span id="active-role-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white">
-            Area Manager View
-          </span>
-          <div>
-            <h1 id="workspace-title-banner" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">
-              17.12.2026 ASM PRIYANTHA
-            </h1>
-            <p id="workspace-subtitle" class="text-xs text-slate-500 dark:text-slate-400">
-              දෛනික වාර්තා පද්ධතිය · Local / Live Sync
-            </p>
+  <div id="workspace-app" class="hidden min-h-screen overflow-x-hidden">
+    <!-- Top Bar (Mobile-friendly compact layout) -->
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+      <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
+        <div class="flex items-center justify-between md:justify-start gap-2.5 min-w-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span id="active-role-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-600 text-white shrink-0">
+              Area Manager View
+            </span>
+            <div class="min-w-0">
+              <h1 id="workspace-title-banner" class="text-sm sm:text-lg font-bold text-slate-900 dark:text-white leading-tight truncate">
+                17.12.2026 ASM PRIYANTHA
+              </h1>
+              <p id="workspace-subtitle" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
+                දෛනික වාර්තා පද්ධතිය · Local / Live Sync
+              </p>
+            </div>
           </div>
+
+          <!-- Mobile quick theme toggle -->
+          <button
+            id="app-theme-toggle-mobile"
+            type="button"
+            aria-label="Toggle light and dark theme"
+            class="md:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer shrink-0"
+          >
+            <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg class="w-4 h-4 block dark:hidden text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </button>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2.5">
           <!-- Calendar Date Picker -->
-          <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5">
+          <div class="col-span-3 sm:col-span-auto flex items-center justify-between sm:justify-start gap-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5">
             <label for="report-date-picker" class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">
               දිනය (Date):
             </label>
@@ -189,7 +212,7 @@
           <button
             id="refresh-live-btn"
             type="button"
-            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 cursor-pointer"
+            class="col-span-2 sm:col-span-auto px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 cursor-pointer text-center"
           >
             Sync / Refresh
           </button>
@@ -198,17 +221,17 @@
           <button
             id="switch-role-btn"
             type="button"
-            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 cursor-pointer"
+            class="col-span-1 sm:col-span-auto px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 cursor-pointer text-center"
           >
-            Lock / Log Out
+            Lock
           </button>
 
-          <!-- Theme Toggle -->
+          <!-- Desktop Theme Toggle -->
           <button
             id="app-theme-toggle"
             type="button"
             aria-label="Toggle light and dark theme"
-            class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
+            class="hidden md:inline-flex p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
           >
             <svg id="icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="4"></circle>
@@ -222,25 +245,25 @@
       </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <main class="max-w-7xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-5 sm:space-y-6">
 
       <!-- REP VIEW PANEL (Visible in Rep View) -->
-      <section id="rep-view-panel" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+      <section id="rep-view-panel" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-slate-200 dark:border-slate-800">
           <div>
-            <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+            <h2 class="text-base sm:text-xl font-bold text-slate-900 dark:text-white">
               Rep Day-End Entry · Rep දෛනික දත්ත ඇතුළත් කිරීම
             </h2>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
               ඔබේ Rep නම (හෝ අලුත් Rep නමක්) තෝරා <strong>INGCO</strong> හෝ <strong>WADFOW</strong> බව සඳහන් කරන්න. අද <strong>LEAVE</strong> නම් Leave සලකුණු කරන්න, නැතහොත් දත්ත ඇතුළත් කරන්න.
             </p>
           </div>
-          <span id="rep-selected-date-pill" class="self-start sm:self-center px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-700 dark:text-sky-300">
+          <span id="rep-selected-date-pill" class="self-start sm:self-center px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-700 dark:text-sky-300 shrink-0">
             17.12.2026
           </span>
         </div>
 
-        <form id="rep-entry-form" class="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <form id="rep-entry-form" class="mt-4 sm:mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
           <!-- Rep Selector + New Rep Name -->
           <div class="sm:col-span-2">
             <label for="rep-name-select" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
@@ -300,7 +323,7 @@
           </div>
 
           <!-- Numeric Fields -->
-          <div id="rep-numeric-fields" class="sm:col-span-2 lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div id="rep-numeric-fields" class="sm:col-span-2 lg:col-span-4 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
             <div>
               <label for="rep-sales-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                 SALES (Rs.)
@@ -389,7 +412,7 @@
           <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center justify-end gap-3 pt-2">
             <button
               type="submit"
-              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-white text-sm font-bold shadow-md shadow-sky-600/20 cursor-pointer"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-white text-sm font-bold shadow-md shadow-sky-600/20 cursor-pointer"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
@@ -401,88 +424,88 @@
       </section>
 
       <!-- AREA MANAGER VIEW PANEL (Visible in Area Manager View) -->
-      <section id="asm-view-panel" class="space-y-6">
+      <section id="asm-view-panel" class="space-y-5 sm:space-y-6">
 
         <!-- Analysis KPI Cards -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Sales</p>
-            <p id="kpi-total-sales" class="mt-1 text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tabular-nums">0</p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-3.5">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 sm:p-4 shadow-xs">
+            <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Sales</p>
+            <p id="kpi-total-sales" class="mt-1 text-base sm:text-xl font-extrabold text-slate-900 dark:text-white tabular-nums">0</p>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">මුළු විකුණුම්</p>
           </div>
 
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Collection</p>
-            <p id="kpi-total-collection" class="mt-1 text-lg sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">0</p>
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 sm:p-4 shadow-xs">
+            <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Collection</p>
+            <p id="kpi-total-collection" class="mt-1 text-base sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">0</p>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">මුළු එකතු කිරීම්</p>
           </div>
 
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Visits</p>
-            <p id="kpi-total-visits" class="mt-1 text-lg sm:text-xl font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">0</p>
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 sm:p-4 shadow-xs">
+            <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Visits</p>
+            <p id="kpi-total-visits" class="mt-1 text-base sm:text-xl font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">0</p>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">මුළු Visits</p>
           </div>
 
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">New / Reg.</p>
-            <p id="kpi-total-new-reg" class="mt-1 text-lg sm:text-xl font-extrabold text-amber-600 dark:text-amber-400 tabular-nums">0 / 0</p>
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 sm:p-4 shadow-xs">
+            <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400">New / Reg.</p>
+            <p id="kpi-total-new-reg" class="mt-1 text-base sm:text-xl font-extrabold text-amber-600 dark:text-amber-400 tabular-nums">0 / 0</p>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">NEW / Reg.</p>
           </div>
 
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total KM</p>
-            <p id="kpi-total-km" class="mt-1 text-lg sm:text-xl font-extrabold text-sky-600 dark:text-sky-400 tabular-nums">0</p>
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 sm:p-4 shadow-xs">
+            <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400">Total KM</p>
+            <p id="kpi-total-km" class="mt-1 text-base sm:text-xl font-extrabold text-sky-600 dark:text-sky-400 tabular-nums">0</p>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">මුළු කි.මී.</p>
           </div>
 
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Top Rep &amp; Leave</p>
-            <p id="kpi-top-rep" class="mt-1 text-sm font-extrabold text-slate-900 dark:text-white truncate">-</p>
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 sm:p-4 shadow-xs">
+            <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400">Top Rep &amp; Leave</p>
+            <p id="kpi-top-rep" class="mt-1 text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white truncate">-</p>
             <p id="kpi-avg-per-visit" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">Avg/Visit: 0 · Leave: 0</p>
           </div>
         </div>
 
         <!-- Brand & Leave Breakdown Strip -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
-            <div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-3.5">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
               <span class="text-xs font-bold text-amber-600 dark:text-amber-400">INGCO Line</span>
-              <p id="analysis-ingco-summary" class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">Reps: 0 · Sales: 0</p>
+              <p id="analysis-ingco-summary" class="text-xs text-slate-600 dark:text-slate-300 mt-0.5 truncate">Reps: 0 · Sales: 0</p>
             </div>
-            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300">INGCO</span>
+            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 shrink-0">INGCO</span>
           </div>
 
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
-            <div>
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
               <span class="text-xs font-bold text-sky-600 dark:text-sky-400">WADFOW Line</span>
-              <p id="analysis-wadfow-summary" class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">Reps: 0 · Sales: 0</p>
+              <p id="analysis-wadfow-summary" class="text-xs text-slate-600 dark:text-slate-300 mt-0.5 truncate">Reps: 0 · Sales: 0</p>
             </div>
-            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300">WADFOW</span>
+            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300 shrink-0">WADFOW</span>
           </div>
 
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
-            <div>
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
               <span class="text-xs font-bold text-rose-600 dark:text-rose-400">On LEAVE Today</span>
               <p id="analysis-leave-summary" class="text-xs text-slate-600 dark:text-slate-300 mt-0.5 truncate">None</p>
             </div>
-            <span id="analysis-leave-count-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300">0 Leave</span>
+            <span id="analysis-leave-count-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300 shrink-0">0 Leave</span>
           </div>
         </div>
 
         <!-- ASM Passcode Changer & Live Supabase Sync Settings -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
           <!-- Area Manager Passcode Changer -->
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3.5">
-            <div class="flex items-center justify-between">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3.5">
+            <div class="flex items-start justify-between gap-2">
               <div>
-                <h2 class="text-base font-bold text-slate-900 dark:text-white">
+                <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
                   Passcode Settings · Passcode මාරු කිරීම
                 </h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   ඕනෑම වේලාවක Rep Passcode හෝ Area Manager Passcode (හෝ දෙකම) වෙනස් කරන්න.
                 </p>
               </div>
-              <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">ASM Only</span>
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 shrink-0">ASM Only</span>
             </div>
 
             <form id="passcode-change-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -511,7 +534,7 @@
               <div class="sm:col-span-2 flex justify-end">
                 <button
                   type="submit"
-                  class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer"
+                  class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer"
                 >
                   Save Passcodes
                 </button>
@@ -519,18 +542,18 @@
             </form>
           </div>
 
-          <!-- Optional Supabase Live Sync Config -->
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3.5">
-            <div class="flex items-center justify-between gap-2">
+          <!-- Supabase Live Sync Config -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3.5">
+            <div class="flex items-start justify-between gap-2">
               <div>
-                <h2 class="text-base font-bold text-slate-900 dark:text-white">
-                  Live Cloud Sync (Supabase · Optional)
+                <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                  Live Cloud Sync (Supabase)
                 </h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">
-                  Repලා link එකෙන් දාන data live ලබා ගැනීමට Supabase URL &amp; anon key යොදන්න (නැතිනම් localStorage භාවිත වේ).
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Phone සහ Laptop අතර Rep data automatically live sync වීමට Supabase URL &amp; anon key සකසන්න.
                 </p>
               </div>
-              <span id="live-sync-status-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+              <span id="live-sync-status-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0">
                 Local Mode
               </span>
             </div>
@@ -558,14 +581,14 @@
                   class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-emerald-500"
                 />
               </div>
-              <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-2">
-                <span class="text-[11px] text-slate-500 dark:text-slate-400">
-                  Table: <code class="font-mono">daily_reports(report_date, payload)</code>
+              <div class="sm:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <span class="text-[11px] text-slate-500 dark:text-slate-400 break-all">
+                  Table: <code class="font-mono">daily_reports(report_date, payload)</code> · Auto-sync: 15s
                 </span>
                 <button
                   id="connect-supabase-btn"
                   type="button"
-                  class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer"
+                  class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer shrink-0"
                 >
                   Connect &amp; Sync Live
                 </button>
@@ -575,30 +598,30 @@
         </div>
 
         <!-- ASM Settings & Fillable Summary Controls -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
           <!-- Header, Rep Management & Row Editor (7 cols) -->
-          <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div>
                 <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                   Report Header, Rep Management &amp; Rows
                 </h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   අලුත් Repලා Add කරන්න, Edit/Delete කරන්න, INGCO/WADFOW තෝරන්න හෝ LEAVE සලකුණු කරන්න.
                 </p>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 shrink-0">
                 <button
                   id="add-rep-row-btn"
                   type="button"
-                  class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer"
+                  class="flex-1 sm:flex-initial px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer"
                 >
                   + Add Rep
                 </button>
                 <button
                   id="reset-sample-btn"
                   type="button"
-                  class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer"
+                  class="flex-1 sm:flex-initial px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer"
                 >
                   Sample Reset
                 </button>
@@ -606,7 +629,7 @@
             </div>
 
             <!-- ASM Header Title Config -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 sm:p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
               <div>
                 <label for="asm-title-input" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
                   Table Top Title (ASM නම)
@@ -630,18 +653,18 @@
             </div>
 
             <!-- Interactive Editable Rows List -->
-            <div id="asm-rows-editor" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1">
+            <div id="asm-rows-editor" class="space-y-2.5 max-h-[480px] overflow-y-auto pr-0.5 sm:pr-1">
               <!-- Populated dynamically -->
             </div>
           </div>
 
           <!-- Area Manager Fillable Lower Summary Block (5 cols) -->
-          <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+          <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4">
             <div>
               <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 Area Manager Fillable Block · ASM පුරවන විස්තර
               </h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Table එකේ පහළ grey කොටසේ Area Manager විසින් පුරවන විස්තර මෙහි ඇතුළත් කරන්න.
               </p>
             </div>
@@ -752,23 +775,23 @@
         </div>
 
         <!-- A4 PROPORTIONED REPORT PREVIEW (Exact Source of PNG Export) -->
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5 sm:mb-4">
             <div>
               <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 A4 Report Preview · A4 වාර්තා පෙරදසුන (PNG Output)
               </h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">
-                A4 ප්‍රමාණයේ අනුපාතයට (794×1123 px) සකස් කර ඇත — කිසිදු අංකයක් #### ලෙස කැපී නොයයි.
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                A4 ප්‍රමාණයේ අනුපාතයට (794×1123 px) සකස් කර ඇත — Phone එකේදී තිරස්ව scroll කර පරීක්ෂා කළ හැක.
               </p>
             </div>
           </div>
 
-          <div class="w-full overflow-x-auto pb-3 flex justify-center bg-slate-200/70 dark:bg-slate-950 p-4 rounded-2xl border border-slate-300/70 dark:border-slate-800">
+          <div class="w-full overflow-x-auto pb-3 flex justify-start xl:justify-center bg-slate-200/70 dark:bg-slate-950 p-2.5 sm:p-4 rounded-2xl border border-slate-300/70 dark:border-slate-800">
             <!-- A4 Sheet Container -->
-            <div id="a4-report-sheet" class="a4-sheet p-7 flex flex-col justify-between shadow-lg">
+            <div id="a4-report-sheet" class="a4-sheet p-7 flex flex-col justify-between shadow-lg shrink-0">
               <div>
-                <!-- Top Header Banner matching image_5a01ff.png -->
+                <!-- Top Header Banner -->
                 <div class="bg-[#0b5394] text-white text-center font-extrabold text-lg tracking-wide py-2.5 px-4 border-[1.5px] border-[#1e293b]">
                   <span id="sheet-header-title">17.12.2026 ASM PRIYANTHA</span>
                 </div>
@@ -799,7 +822,7 @@
                     <!-- Rows rendered dynamically -->
                   </tbody>
                   <tfoot>
-                    <!-- TOTAL Row (Green highlight like image_5a01ff.png) -->
+                    <!-- TOTAL Row -->
                     <tr class="bg-[#76b852] text-slate-950 font-extrabold">
                       <td class="text-left">TOTAL</td>
                       <td id="sheet-total-sales" class="text-right tabular-nums">0</td>
@@ -812,7 +835,7 @@
                   </tfoot>
                 </table>
 
-                <!-- Lower Grey ASM Fillable Summary Section matching image_5a01ff.png -->
+                <!-- Lower Grey ASM Fillable Summary Section -->
                 <table class="a4-table mt-0">
                   <colgroup>
                     <col style="width: 24%;" />
@@ -875,22 +898,22 @@
       </section>
 
       <!-- Rep View Table Preview -->
-      <section id="rep-live-table-section" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
-        <h3 class="text-base font-bold text-slate-900 dark:text-white mb-3">
+      <section id="rep-live-table-section" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+        <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white mb-3">
           අද දින ඇතුළත් කර ඇති වාර්තා · Today's Submitted Entries
         </h3>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+        <div class="overflow-x-auto -mx-1 px-1">
+          <table class="w-full min-w-[540px] text-left border-collapse text-xs sm:text-sm">
             <thead>
               <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-b border-slate-200 dark:border-slate-700">
-                <th class="py-2.5 px-3 font-bold">REP</th>
-                <th class="py-2.5 px-3 font-bold">LINE</th>
-                <th class="py-2.5 px-3 font-bold text-right">SALES</th>
-                <th class="py-2.5 px-3 font-bold text-right">COLLECTION</th>
-                <th class="py-2.5 px-3 font-bold text-center">VISIT</th>
-                <th class="py-2.5 px-3 font-bold text-center">NEW</th>
-                <th class="py-2.5 px-3 font-bold text-center">Reg.</th>
-                <th class="py-2.5 px-3 font-bold text-right">KM</th>
+                <th class="py-2.5 px-2.5 sm:px-3 font-bold">REP</th>
+                <th class="py-2.5 px-2.5 sm:px-3 font-bold">LINE</th>
+                <th class="py-2.5 px-2.5 sm:px-3 font-bold text-right">SALES</th>
+                <th class="py-2.5 px-2.5 sm:px-3 font-bold text-right">COLLECTION</th>
+                <th class="py-2.5 px-2.5 sm:px-3 font-bold text-center">VISIT</th>
+                <th class="py-2.5 px-2.5 sm:px-3 font-bold text-center">NEW</th>
+                <th class="py-2.5 px-2.5 sm:px-3 font-bold text-center">Reg.</th>
+                <th class="py-2.5 px-2.5 sm:px-3 font-bold text-right">KM</th>
               </tr>
             </thead>
             <tbody id="rep-preview-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
@@ -910,7 +933,7 @@
      * - Calendar Date Picker (YYYY-MM-DD) storing and loading per-date reports
      * - Rep View (select/add rep, INGCO/WADFOW line, LEAVE + note or metrics)
      * - Area Manager View (add/edit/delete rep, brand/leave controls, header/area & fillable block, live KPIs/breakdown, A4 PNG export, WhatsApp share)
-     * - Optional Supabase live sync with automatic localStorage fallback
+     * - Automatic Supabase live sync across devices (Phone & Laptop) with localStorage fallback
      */
     (function () {
       'use strict';
@@ -920,6 +943,7 @@
       const SUPABASE_CFG_KEY = 'asm_daily_report_supabase_v3';
       const THEME_KEY = 'asm_daily_report_theme_v3';
       const DEFAULT_DATE = '2026-12-17';
+      const AUTO_SYNC_INTERVAL_MS = 15000;
 
       function createDefaultRows() {
         return [
@@ -964,9 +988,12 @@
           connected: false,
         },
         theme: 'dark',
+        lastSyncedJson: '',
       };
 
       let toastTimer = null;
+      let autoSyncTimer = null;
+      let isSyncingNow = false;
 
       const dom = {
         html: document.documentElement,
@@ -988,6 +1015,7 @@
         refreshLiveBtn: document.getElementById('refresh-live-btn'),
         switchRoleBtn: document.getElementById('switch-role-btn'),
         appThemeToggle: document.getElementById('app-theme-toggle'),
+        appThemeToggleMobile: document.getElementById('app-theme-toggle-mobile'),
         // Rep View
         repViewPanel: document.getElementById('rep-view-panel'),
         repLiveTableSection: document.getElementById('rep-live-table-section'),
@@ -1141,6 +1169,7 @@
             const parsed = JSON.parse(raw);
             state.supabase.url = String(parsed.url || '').trim();
             state.supabase.anonKey = String(parsed.anonKey || '').trim();
+            // Automatically mark connected when both URL and anon key are saved
             state.supabase.connected = Boolean(state.supabase.url && state.supabase.anonKey);
           }
         } catch (e) {}
@@ -1162,12 +1191,12 @@
         if (state.supabase.connected && state.supabase.url && state.supabase.anonKey) {
           dom.liveSyncStatusBadge.textContent = 'Supabase Live';
           dom.liveSyncStatusBadge.className =
-            'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
-          dom.workspaceSubtitle.textContent = 'දෛනික වාර්තා පද්ධතිය · Supabase Live Sync Active';
+            'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0';
+          dom.workspaceSubtitle.textContent = 'දෛනික වාර්තා පද්ධතිය · Auto Cloud Sync Active';
         } else {
           dom.liveSyncStatusBadge.textContent = 'Local Mode';
           dom.liveSyncStatusBadge.className =
-            'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+            'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0';
           dom.workspaceSubtitle.textContent = 'දෛනික වාර්තා පද්ධතිය · Browser Local Storage';
         }
       }
@@ -1253,6 +1282,9 @@
               },
             ]),
           });
+          if (res.ok) {
+            state.lastSyncedJson = JSON.stringify(reportObj);
+          }
           return res.ok;
         } catch (err) {
           console.warn('Supabase push failed, using localStorage:', err);
@@ -1291,24 +1323,70 @@
         }
       }
 
-      async function loadDateReportWithSync(isoDate, notifyUser = false) {
-        state.selectedDate = isoDate;
-        const localReport = loadLocalReportForDate(isoDate);
-        state.report = localReport;
-        renderAll();
+      function isUserTypingInAsmEditor() {
+        const active = document.activeElement;
+        if (!active || !dom.asmViewPanel) return false;
+        if (!dom.asmViewPanel.contains(active)) return false;
+        const tag = active.tagName.toLowerCase();
+        return tag === 'input' || tag === 'select' || tag === 'textarea';
+      }
 
-        if (state.supabase.connected) {
-          const remoteReport = await pullReportFromSupabase(isoDate);
-          if (remoteReport) {
-            state.report = remoteReport;
-            saveLocalReportForDate();
+      async function loadDateReportWithSync(isoDate, notifyUser = false, silentBackground = false) {
+        if (isSyncingNow) return;
+        isSyncingNow = true;
+        try {
+          state.selectedDate = isoDate;
+          if (!silentBackground) {
+            const localReport = loadLocalReportForDate(isoDate);
+            state.report = localReport;
             renderAll();
-            if (notifyUser) showToast(`${formatDotDate(isoDate)} Live data sync විය.`);
+          }
+
+          if (state.supabase.connected) {
+            const remoteReport = await pullReportFromSupabase(isoDate);
+            if (remoteReport) {
+              const remoteJson = JSON.stringify(remoteReport);
+              const currentJson = JSON.stringify(state.report);
+              if (remoteJson !== currentJson) {
+                state.report = remoteReport;
+                state.lastSyncedJson = remoteJson;
+                saveLocalReportForDate();
+                if (!silentBackground || !isUserTypingInAsmEditor()) {
+                  renderAll();
+                }
+                if (silentBackground && state.role === 'asm') {
+                  showToast('අලුත් Rep/Report දත්ත automatically update විය!');
+                } else if (notifyUser) {
+                  showToast(`${formatDotDate(isoDate)} Live data sync විය.`);
+                }
+              } else if (notifyUser) {
+                showToast(`${formatDotDate(isoDate)} දින වාර්තාව sync වී ඇත.`);
+              }
+            } else if (notifyUser) {
+              showToast(`${formatDotDate(isoDate)} දින වාර්තාව පූරණය විය.`);
+            }
           } else if (notifyUser) {
             showToast(`${formatDotDate(isoDate)} දින වාර්තාව පූරණය විය.`);
           }
-        } else if (notifyUser) {
-          showToast(`${formatDotDate(isoDate)} දින වාර්තාව පූරණය විය.`);
+        } finally {
+          isSyncingNow = false;
+        }
+      }
+
+      function startAutoSyncLoop() {
+        stopAutoSyncLoop();
+        if (!state.supabase.connected) return;
+        autoSyncTimer = setInterval(() => {
+          if (!state.role || !state.supabase.connected) return;
+          if (document.visibilityState === 'hidden') return;
+          loadDateReportWithSync(state.selectedDate, false, true);
+        }, AUTO_SYNC_INTERVAL_MS);
+      }
+
+      function stopAutoSyncLoop() {
+        if (autoSyncTimer) {
+          clearInterval(autoSyncTimer);
+          autoSyncTimer = null;
         }
       }
 
@@ -1411,7 +1489,7 @@
           dom.roleScreen.classList.add('hidden');
           dom.workspaceApp.classList.remove('hidden');
           dom.activeRoleBadge.textContent = 'Rep View';
-          dom.activeRoleBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-sky-600 text-white';
+          dom.activeRoleBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-600 text-white shrink-0';
           dom.repViewPanel.classList.remove('hidden');
           dom.repLiveTableSection.classList.remove('hidden');
           dom.asmViewPanel.classList.add('hidden');
@@ -1419,7 +1497,7 @@
           dom.roleScreen.classList.add('hidden');
           dom.workspaceApp.classList.remove('hidden');
           dom.activeRoleBadge.textContent = 'Area Manager View';
-          dom.activeRoleBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white';
+          dom.activeRoleBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-600 text-white shrink-0';
           dom.repViewPanel.classList.add('hidden');
           dom.repLiveTableSection.classList.add('hidden');
           dom.asmViewPanel.classList.remove('hidden');
@@ -1458,9 +1536,9 @@
             if (r.isLeave) {
               return `
                 <tr class="bg-rose-500/5 hover:bg-rose-500/10">
-                  <td class="py-2.5 px-3 font-bold text-slate-900 dark:text-white">${escapeHtml(r.rep)}</td>
-                  <td class="py-2.5 px-3">${brandBadge}</td>
-                  <td colspan="6" class="py-2.5 px-3 text-center font-bold text-rose-600 dark:text-rose-400">
+                  <td class="py-2.5 px-2.5 sm:px-3 font-bold text-slate-900 dark:text-white">${escapeHtml(r.rep)}</td>
+                  <td class="py-2.5 px-2.5 sm:px-3">${brandBadge}</td>
+                  <td colspan="6" class="py-2.5 px-2.5 sm:px-3 text-center font-bold text-rose-600 dark:text-rose-400">
                     LEAVE${r.leaveNote ? ` — ${escapeHtml(r.leaveNote)}` : ''}
                   </td>
                 </tr>
@@ -1469,14 +1547,14 @@
 
             return `
               <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                <td class="py-2.5 px-3 font-bold text-slate-900 dark:text-white">${escapeHtml(r.rep)}</td>
-                <td class="py-2.5 px-3">${brandBadge}</td>
-                <td class="py-2.5 px-3 text-right tabular-nums">${formatNum(r.sales)}</td>
-                <td class="py-2.5 px-3 text-right tabular-nums">${formatNum(r.collection)}</td>
-                <td class="py-2.5 px-3 text-center tabular-nums">${formatNum(r.visit)}</td>
-                <td class="py-2.5 px-3 text-center tabular-nums">${formatNum(r.newDealer)}</td>
-                <td class="py-2.5 px-3 text-center tabular-nums">${formatNum(r.reg)}</td>
-                <td class="py-2.5 px-3 text-right tabular-nums">${formatNum(r.km)}</td>
+                <td class="py-2.5 px-2.5 sm:px-3 font-bold text-slate-900 dark:text-white">${escapeHtml(r.rep)}</td>
+                <td class="py-2.5 px-2.5 sm:px-3">${brandBadge}</td>
+                <td class="py-2.5 px-2.5 sm:px-3 text-right tabular-nums">${formatNum(r.sales)}</td>
+                <td class="py-2.5 px-2.5 sm:px-3 text-right tabular-nums">${formatNum(r.collection)}</td>
+                <td class="py-2.5 px-2.5 sm:px-3 text-center tabular-nums">${formatNum(r.visit)}</td>
+                <td class="py-2.5 px-2.5 sm:px-3 text-center tabular-nums">${formatNum(r.newDealer)}</td>
+                <td class="py-2.5 px-2.5 sm:px-3 text-center tabular-nums">${formatNum(r.reg)}</td>
+                <td class="py-2.5 px-2.5 sm:px-3 text-right tabular-nums">${formatNum(r.km)}</td>
               </tr>
             `;
           })
@@ -1505,22 +1583,24 @@
             const disabledAttr = r.isLeave ? 'disabled' : '';
             return `
               <div class="p-3 rounded-xl ${r.isLeave ? 'bg-rose-500/5 border-rose-500/30' : 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800'} border space-y-2.5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="text-[11px] font-bold text-slate-400">#${idx + 1}</span>
-                  <div class="flex flex-wrap items-center gap-2 flex-1">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 flex-1 min-w-0">
+                    <span class="text-[11px] font-bold text-slate-400 shrink-0">#${idx + 1}</span>
                     <input
                       type="text"
                       data-row-id="${escapeHtml(r.id)}"
                       data-field="rep"
                       value="${escapeHtml(r.rep)}"
                       aria-label="REP name"
-                      class="asm-row-input flex-1 min-w-[120px] rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2.5 py-1 text-xs font-bold text-slate-900 dark:text-white"
+                      class="asm-row-input flex-1 min-w-0 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 text-xs font-bold text-slate-900 dark:text-white"
                     />
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                     <select
                       data-row-id="${escapeHtml(r.id)}"
                       data-field="brand"
                       aria-label="Brand line"
-                      class="asm-row-select rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs font-bold text-slate-800 dark:text-slate-100"
+                      class="asm-row-select rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-100"
                     >
                       <option value="INGCO" ${r.brand === 'INGCO' ? 'selected' : ''}>INGCO</option>
                       <option value="WADFOW" ${r.brand === 'WADFOW' ? 'selected' : ''}>WADFOW</option>
@@ -1529,13 +1609,13 @@
                       data-row-id="${escapeHtml(r.id)}"
                       data-field="rowTint"
                       aria-label="Row highlight color"
-                      class="asm-row-select rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs text-slate-700 dark:text-slate-200"
+                      class="asm-row-select rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1.5 text-xs text-slate-700 dark:text-slate-200"
                     >
                       <option value="yellow" ${r.rowTint === 'yellow' ? 'selected' : ''}>Yellow</option>
                       <option value="blue" ${r.rowTint === 'blue' ? 'selected' : ''}>Blue</option>
                       <option value="none" ${r.rowTint === 'none' ? 'selected' : ''}>Plain</option>
                     </select>
-                    <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-rose-500/10 text-rose-700 dark:text-rose-300 text-xs font-bold cursor-pointer">
+                    <label class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-rose-500/10 text-rose-700 dark:text-rose-300 text-xs font-bold cursor-pointer">
                       <input
                         type="checkbox"
                         data-row-id="${escapeHtml(r.id)}"
@@ -1549,9 +1629,9 @@
                       type="button"
                       data-delete-row="${escapeHtml(r.id)}"
                       title="Delete Rep"
-                      class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10 cursor-pointer"
+                      class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10 cursor-pointer ml-auto sm:ml-0"
                     >
-                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
                       </svg>
                     </button>
@@ -1567,32 +1647,32 @@
                           data-field="leaveNote"
                           value="${escapeHtml(r.leaveNote)}"
                           placeholder="Leave reason / note (Optional)..."
-                          class="asm-row-input w-full rounded-md bg-white dark:bg-slate-900 border border-rose-300 dark:border-rose-800 px-2.5 py-1 text-xs text-slate-900 dark:text-white"
+                          class="asm-row-input w-full rounded-md bg-white dark:bg-slate-900 border border-rose-300 dark:border-rose-800 px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
                         />
                       </div>`
                     : `<div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
                         <div>
-                          <span class="block text-[10px] text-slate-500">SALES</span>
+                          <span class="block text-[10px] font-semibold text-slate-500 mb-0.5">SALES</span>
                           <input type="number" min="0" ${disabledAttr} data-row-id="${escapeHtml(r.id)}" data-field="sales" value="${r.sales}" class="asm-row-input w-full rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs tabular-nums" />
                         </div>
                         <div>
-                          <span class="block text-[10px] text-slate-500">COLLECTION</span>
+                          <span class="block text-[10px] font-semibold text-slate-500 mb-0.5">COLLECTION</span>
                           <input type="number" min="0" ${disabledAttr} data-row-id="${escapeHtml(r.id)}" data-field="collection" value="${r.collection}" class="asm-row-input w-full rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs tabular-nums" />
                         </div>
                         <div>
-                          <span class="block text-[10px] text-slate-500">VISIT</span>
+                          <span class="block text-[10px] font-semibold text-slate-500 mb-0.5">VISIT</span>
                           <input type="number" min="0" ${disabledAttr} data-row-id="${escapeHtml(r.id)}" data-field="visit" value="${r.visit}" class="asm-row-input w-full rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs tabular-nums" />
                         </div>
                         <div>
-                          <span class="block text-[10px] text-slate-500">NEW</span>
+                          <span class="block text-[10px] font-semibold text-slate-500 mb-0.5">NEW</span>
                           <input type="number" min="0" ${disabledAttr} data-row-id="${escapeHtml(r.id)}" data-field="newDealer" value="${r.newDealer}" class="asm-row-input w-full rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs tabular-nums" />
                         </div>
                         <div>
-                          <span class="block text-[10px] text-slate-500">Reg.</span>
+                          <span class="block text-[10px] font-semibold text-slate-500 mb-0.5">Reg.</span>
                           <input type="number" min="0" ${disabledAttr} data-row-id="${escapeHtml(r.id)}" data-field="reg" value="${r.reg}" class="asm-row-input w-full rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs tabular-nums" />
                         </div>
                         <div>
-                          <span class="block text-[10px] text-slate-500">KM</span>
+                          <span class="block text-[10px] font-semibold text-slate-500 mb-0.5">KM</span>
                           <input type="number" min="0" ${disabledAttr} data-row-id="${escapeHtml(r.id)}" data-field="km" value="${r.km}" class="asm-row-input w-full rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs tabular-nums" />
                         </div>
                       </div>`
@@ -1983,6 +2063,7 @@
         const handleThemeSwitch = () => applyTheme(state.theme === 'dark' ? 'light' : 'dark');
         dom.entryThemeToggle.addEventListener('click', handleThemeSwitch);
         dom.appThemeToggle.addEventListener('click', handleThemeSwitch);
+        dom.appThemeToggleMobile.addEventListener('click', handleThemeSwitch);
 
         // Passcode Gate Login
         dom.passcodeLoginForm.addEventListener('submit', (e) => {
@@ -1992,13 +2073,15 @@
             state.role = 'asm';
             dom.passcodeErrorMsg.classList.add('hidden');
             dom.accessPasscodeInput.value = '';
-            loadDateReportWithSync(state.selectedDate, false);
+            loadDateReportWithSync(state.selectedDate, false, false);
+            startAutoSyncLoop();
             showToast('Area Manager View විවෘත විය.');
           } else if (entered === state.passcodes.rep) {
             state.role = 'rep';
             dom.passcodeErrorMsg.classList.add('hidden');
             dom.accessPasscodeInput.value = '';
-            loadDateReportWithSync(state.selectedDate, false);
+            loadDateReportWithSync(state.selectedDate, false, false);
+            startAutoSyncLoop();
             showToast('Rep View විවෘත විය.');
           } else {
             dom.passcodeErrorMsg.classList.remove('hidden');
@@ -2008,6 +2091,7 @@
         // Lock / Log Out
         dom.switchRoleBtn.addEventListener('click', () => {
           state.role = null;
+          stopAutoSyncLoop();
           dom.passcodeErrorMsg.classList.add('hidden');
           dom.accessPasscodeInput.value = '';
           renderAll();
@@ -2016,14 +2100,21 @@
 
         // Refresh / Sync current date
         dom.refreshLiveBtn.addEventListener('click', () => {
-          loadDateReportWithSync(state.selectedDate, true);
+          loadDateReportWithSync(state.selectedDate, true, false);
         });
 
         // Calendar Date Picker
         dom.reportDatePicker.addEventListener('change', (e) => {
           const val = e.target.value;
           if (!val) return;
-          loadDateReportWithSync(val, true);
+          loadDateReportWithSync(val, true, false);
+        });
+
+        // When user switches back to the browser tab, pull latest cloud data
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && state.role && state.supabase.connected) {
+            loadDateReportWithSync(state.selectedDate, false, true);
+          }
         });
 
         // Area Manager Passcode Changer
@@ -2050,6 +2141,7 @@
             state.supabase.anonKey = '';
             state.supabase.connected = false;
             saveSupabaseConfig();
+            stopAutoSyncLoop();
             updateSyncBadge();
             showToast('Local Storage Mode වෙත මාරු විය.');
             return;
@@ -2059,6 +2151,7 @@
           state.supabase.connected = true;
           saveSupabaseConfig();
           updateSyncBadge();
+          startAutoSyncLoop();
           pushReportToSupabase(state.selectedDate, state.report).then((ok) => {
             showToast(ok ? 'Supabase Live Sync සම්බන්ධ විය!' : 'Supabase URL/Key පරීක්ෂා කරන්න; Local Mode active.');
           });
@@ -2134,7 +2227,7 @@
           syncRepLeaveUi();
           renderRepSelectAndPreview();
           renderAnalysisAndA4Sheet();
-          showToast('Rep දත්ත සාර්ථකව Save විය!');
+          showToast(state.supabase.connected ? 'Rep දත්ත Save වී Live Sync විය!' : 'Rep දත්ත Save විය (Local Mode).');
         });
 
         // ASM Header & Fillable Block Inputs
