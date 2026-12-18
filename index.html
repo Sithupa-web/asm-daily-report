@@ -2226,6 +2226,8 @@
           dom.repLeaveCheckbox.checked = false;
           syncRepLeaveUi();
           renderRepSelectAndPreview();
+          // Refresh the Area Manager's editable REP table after a REP submits data.
+          renderAsmEditorInputs();
           renderAnalysisAndA4Sheet();
           showToast(state.supabase.connected ? 'Rep දත්ත Save වී Live Sync විය!' : 'Rep දත්ත Save විය (Local Mode).');
         });
