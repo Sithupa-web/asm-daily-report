@@ -1260,20 +1260,30 @@
         }
       }
 
+      // Supabase helpers: support both legacy JWT anon keys (eyJ...) and new sb_publishable_ keys
+      let lastSupabaseError = '';
+      function sbBaseUrl() {
+        return String(state.supabase.url || '').trim().replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
+      }
+      function sbHeaders(extra) {
+        const key = state.supabase.anonKey;
+        const h = { apikey: key };
+        if (key.startsWith('eyJ')) h.Authorization = `Bearer ${key}`;
+        return Object.assign(h, extra || {});
+      }
+
       // Supabase REST helper for daily_reports table
       async function pushReportToSupabase(isoDate, reportObj) {
         if (!state.supabase.connected || !state.supabase.url || !state.supabase.anonKey) return false;
-        const baseUrl = state.supabase.url.replace(/\/+$/, '');
+        const baseUrl = sbBaseUrl();
         const endpoint = `${baseUrl}/rest/v1/daily_reports?on_conflict=report_date`;
         try {
           const res = await fetch(endpoint, {
             method: 'POST',
-            headers: {
-              apikey: state.supabase.anonKey,
-              Authorization: `Bearer ${state.supabase.anonKey}`,
+            headers: sbHeaders({
               'Content-Type': 'application/json',
               Prefer: 'resolution=merge-duplicates,return=minimal',
-            },
+            }),
             body: JSON.stringify([
               {
                 report_date: isoDate,
@@ -1284,9 +1294,16 @@
           });
           if (res.ok) {
             state.lastSyncedJson = JSON.stringify(reportObj);
+            lastSupabaseError = '';
+          } else {
+            let detail = '';
+            try { detail = (await res.text()).slice(0, 160); } catch (e) {}
+            lastSupabaseError = `HTTP ${res.status} ${detail}`;
+            console.warn('Supabase push error:', lastSupabaseError);
           }
           return res.ok;
         } catch (err) {
+          lastSupabaseError = String(err && err.message || err);
           console.warn('Supabase push failed, using localStorage:', err);
           return false;
         }
@@ -1294,15 +1311,12 @@
 
       async function pullReportFromSupabase(isoDate) {
         if (!state.supabase.connected || !state.supabase.url || !state.supabase.anonKey) return null;
-        const baseUrl = state.supabase.url.replace(/\/+$/, '');
+        const baseUrl = sbBaseUrl();
         const endpoint = `${baseUrl}/rest/v1/daily_reports?report_date=eq.${encodeURIComponent(isoDate)}&select=payload`;
         try {
           const res = await fetch(endpoint, {
             method: 'GET',
-            headers: {
-              apikey: state.supabase.anonKey,
-              Authorization: `Bearer ${state.supabase.anonKey}`,
-            },
+            headers: sbHeaders(),
           });
           if (!res.ok) return null;
           const rows = await res.json();
@@ -2153,7 +2167,7 @@
           updateSyncBadge();
           startAutoSyncLoop();
           pushReportToSupabase(state.selectedDate, state.report).then((ok) => {
-            showToast(ok ? 'Supabase Live Sync සම්බන්ධ විය!' : 'Supabase URL/Key පරීක්ෂා කරන්න; Local Mode active.');
+            showToast(ok ? 'Supabase Live Sync සම්බන්ධ විය!' : 'Supabase URL/Key පරීක්ෂා කරන්න; Local Mode active. [' + lastSupabaseError + ']');
           });
         });
 
