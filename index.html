@@ -1,0 +1,2296 @@
+<!DOCTYPE html>
+<html lang="si" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASM Daily Report &amp; A4 PNG Exporter</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    *, *::before, *::after {
+      transition-property: background-color, border-color, color, fill, stroke, opacity;
+      transition-duration: 180ms;
+      transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* A4 Report Sheet exact proportions (Portrait A4 ratio 210mm : 297mm = 1 : 1.4142) */
+    .a4-sheet {
+      width: 794px;
+      min-height: 1123px;
+      background: #ffffff;
+      color: #0f172a;
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    .a4-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .a4-table th,
+    .a4-table td {
+      border: 1.5px solid #1e293b;
+      padding: 8px 10px;
+      font-size: 13px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased">
+
+  <!-- Non-blocking Toast Banner (replaces alert/confirm) -->
+  <div id="toast-banner" class="fixed top-4 right-4 z-50 hidden items-center gap-3 max-w-md px-4 py-3 rounded-2xl bg-indigo-600 text-white shadow-xl shadow-indigo-950/30 text-sm">
+    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+    </svg>
+    <span id="toast-message" class="font-medium"></span>
+    <button id="toast-close" type="button" aria-label="Close notification" class="ml-auto p-1 rounded-lg hover:bg-white/15 cursor-pointer">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+      </svg>
+    </button>
+  </div>
+
+  <!-- 1. PASSCODE GATE SCREEN (Separate Rep Passcode & Area Manager Passcode) -->
+  <section id="role-selection-screen" class="min-h-screen flex items-center justify-center px-4 py-10">
+    <div class="w-full max-w-2xl rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl p-6 sm:p-9">
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+            Private Team Access · INGCO &amp; WADFOW
+          </span>
+          <h1 class="mt-2.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            Passcode ඇතුළත් කර පිවිසෙන්න
+          </h1>
+          <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            Repලාට සහ Area Managerට වෙනම Passcode ඇත. නිවැරදි Passcode එක ඇතුළත් කළ විට අදාළ View එක විවෘත වේ.
+          </p>
+        </div>
+
+        <button
+          id="entry-theme-toggle"
+          type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-medium cursor-pointer"
+        >
+          <span>Theme මාරු කරන්න</span>
+        </button>
+      </div>
+
+      <form id="passcode-login-form" class="mt-6 space-y-4">
+        <div>
+          <label for="access-passcode-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2">
+            Access Passcode (Rep / Area Manager)
+          </label>
+          <input
+            id="access-passcode-input"
+            type="password"
+            autocomplete="current-password"
+            required
+            placeholder="Passcode ඇතුළත් කරන්න..."
+            class="w-full rounded-2xl bg-slate-50 dark:bg-slate-950 border-2 border-slate-300 dark:border-slate-700 px-4 py-3 text-base font-bold tracking-widest text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+          />
+        </div>
+
+        <p id="passcode-error-msg" class="hidden text-xs font-bold text-rose-600 dark:text-rose-400">
+          Passcode එක වැරදියි! නැවත උත්සාහ කරන්න.
+        </p>
+
+        <button
+          type="submit"
+          class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white text-sm font-bold shadow-lg shadow-indigo-600/20 cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+          </svg>
+          <span>Unlock &amp; Enter System</span>
+        </button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-500 dark:text-slate-400">
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+          <span class="font-bold text-sky-600 dark:text-sky-400 block">Rep View Default Passcode</span>
+          <span>Default: <strong class="text-slate-800 dark:text-slate-200">1111</strong> (ASM ට වෙනස් කළ හැක)</span>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+          <span class="font-bold text-indigo-600 dark:text-indigo-400 block">Area Manager Default Passcode</span>
+          <span>Default: <strong class="text-slate-800 dark:text-slate-200">9999</strong> (ASM ට වෙනස් කළ හැක)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. MAIN WORKSPACE APPLICATION -->
+  <div id="workspace-app" class="hidden min-h-screen">
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span id="active-role-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white">
+            Area Manager View
+          </span>
+          <div>
+            <h1 id="workspace-title-banner" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">
+              17.12.2026 ASM PRIYANTHA
+            </h1>
+            <p id="workspace-subtitle" class="text-xs text-slate-500 dark:text-slate-400">
+              දෛනික වාර්තා පද්ධතිය · Local / Live Sync
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <!-- Calendar Date Picker -->
+          <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5">
+            <label for="report-date-picker" class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">
+              දිනය (Date):
+            </label>
+            <input
+              id="report-date-picker"
+              type="date"
+              class="bg-transparent text-xs sm:text-sm font-semibold text-slate-900 dark:text-white outline-none cursor-pointer"
+            />
+          </div>
+
+          <!-- Refresh Live Data Button -->
+          <button
+            id="refresh-live-btn"
+            type="button"
+            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 cursor-pointer"
+          >
+            Sync / Refresh
+          </button>
+
+          <!-- Lock / Log Out Button -->
+          <button
+            id="switch-role-btn"
+            type="button"
+            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 cursor-pointer"
+          >
+            Lock / Log Out
+          </button>
+
+          <!-- Theme Toggle -->
+          <button
+            id="app-theme-toggle"
+            type="button"
+            aria-label="Toggle light and dark theme"
+            class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
+          >
+            <svg id="icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg id="icon-moon" class="w-4 h-4 block dark:hidden text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+      <!-- REP VIEW PANEL (Visible in Rep View) -->
+      <section id="rep-view-panel" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+              Rep Day-End Entry · Rep දෛනික දත්ත ඇතුළත් කිරීම
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              ඔබේ Rep නම (හෝ අලුත් Rep නමක්) තෝරා <strong>INGCO</strong> හෝ <strong>WADFOW</strong> බව සඳහන් කරන්න. අද <strong>LEAVE</strong> නම් Leave සලකුණු කරන්න, නැතහොත් දත්ත ඇතුළත් කරන්න.
+            </p>
+          </div>
+          <span id="rep-selected-date-pill" class="self-start sm:self-center px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-700 dark:text-sky-300">
+            17.12.2026
+          </span>
+        </div>
+
+        <form id="rep-entry-form" class="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Rep Selector + New Rep Name -->
+          <div class="sm:col-span-2">
+            <label for="rep-name-select" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              REP නම තෝරන්න (හෝ අලුත් Rep නමක් ඇතුළත් කරන්න)
+            </label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <select
+                id="rep-name-select"
+                class="flex-1 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500"
+              ></select>
+              <input
+                id="rep-custom-name"
+                type="text"
+                placeholder="අලුත් Rep නම (Optional)"
+                class="sm:w-48 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm text-slate-900 dark:text-white outline-none focus:border-sky-500"
+              />
+            </div>
+          </div>
+
+          <!-- Brand Line: INGCO or WADFOW -->
+          <div>
+            <label for="rep-brand-select" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              Brand Line (INGCO / WADFOW)
+            </label>
+            <select
+              id="rep-brand-select"
+              class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-sky-500"
+            >
+              <option value="INGCO">INGCO</option>
+              <option value="WADFOW">WADFOW</option>
+            </select>
+          </div>
+
+          <!-- Leave Toggle -->
+          <div class="flex flex-col justify-end">
+            <label class="inline-flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-700 dark:text-rose-300 text-xs sm:text-sm font-bold cursor-pointer select-none">
+              <input
+                id="rep-leave-checkbox"
+                type="checkbox"
+                class="w-4 h-4 rounded accent-rose-600 cursor-pointer"
+              />
+              <span>අද LEAVE (නිවාඩු දිනයකි)</span>
+            </label>
+          </div>
+
+          <!-- Leave Note -->
+          <div id="rep-leave-note-wrapper" class="sm:col-span-2 lg:col-span-4 hidden">
+            <label for="rep-leave-note-input" class="block text-xs font-semibold text-rose-600 dark:text-rose-400 mb-1.5">
+              LEAVE හේතුව / සටහන (Optional Leave Note)
+            </label>
+            <input
+              id="rep-leave-note-input"
+              type="text"
+              placeholder="උදා: Medical leave, Personal leave, Half day..."
+              class="w-full rounded-xl bg-rose-50/60 dark:bg-rose-950/20 border border-rose-300 dark:border-rose-800 px-3 py-2.5 text-sm text-slate-900 dark:text-white outline-none focus:border-rose-500"
+            />
+          </div>
+
+          <!-- Numeric Fields -->
+          <div id="rep-numeric-fields" class="sm:col-span-2 lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label for="rep-sales-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                SALES (Rs.)
+              </label>
+              <input
+                id="rep-sales-input"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="0"
+                class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500"
+              />
+            </div>
+
+            <div>
+              <label for="rep-collection-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                COLLECTION (Rs.)
+              </label>
+              <input
+                id="rep-collection-input"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="0"
+                class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500"
+              />
+            </div>
+
+            <div>
+              <label for="rep-visit-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                VISIT (ගණන)
+              </label>
+              <input
+                id="rep-visit-input"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="0"
+                class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500"
+              />
+            </div>
+
+            <div>
+              <label for="rep-new-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                NEW (New Dealers)
+              </label>
+              <input
+                id="rep-new-input"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="0"
+                class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500"
+              />
+            </div>
+
+            <div>
+              <label for="rep-reg-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                Reg. (Registrations)
+              </label>
+              <input
+                id="rep-reg-input"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="0"
+                class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500"
+              />
+            </div>
+
+            <div>
+              <label for="rep-km-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                KM (දුර ප්‍රමාණය)
+              </label>
+              <input
+                id="rep-km-input"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="0"
+                class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500"
+              />
+            </div>
+          </div>
+
+          <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center justify-end gap-3 pt-2">
+            <button
+              type="submit"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-white text-sm font-bold shadow-md shadow-sky-600/20 cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+              </svg>
+              <span>වාර්තාව Save කරන්න (Save Rep Data)</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- AREA MANAGER VIEW PANEL (Visible in Area Manager View) -->
+      <section id="asm-view-panel" class="space-y-6">
+
+        <!-- Analysis KPI Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Sales</p>
+            <p id="kpi-total-sales" class="mt-1 text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tabular-nums">0</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">මුළු විකුණුම්</p>
+          </div>
+
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Collection</p>
+            <p id="kpi-total-collection" class="mt-1 text-lg sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">0</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">මුළු එකතු කිරීම්</p>
+          </div>
+
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Visits</p>
+            <p id="kpi-total-visits" class="mt-1 text-lg sm:text-xl font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">0</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">මුළු Visits</p>
+          </div>
+
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">New / Reg.</p>
+            <p id="kpi-total-new-reg" class="mt-1 text-lg sm:text-xl font-extrabold text-amber-600 dark:text-amber-400 tabular-nums">0 / 0</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">NEW / Reg.</p>
+          </div>
+
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total KM</p>
+            <p id="kpi-total-km" class="mt-1 text-lg sm:text-xl font-extrabold text-sky-600 dark:text-sky-400 tabular-nums">0</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">මුළු කි.මී.</p>
+          </div>
+
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Top Rep &amp; Leave</p>
+            <p id="kpi-top-rep" class="mt-1 text-sm font-extrabold text-slate-900 dark:text-white truncate">-</p>
+            <p id="kpi-avg-per-visit" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">Avg/Visit: 0 · Leave: 0</p>
+          </div>
+        </div>
+
+        <!-- Brand & Leave Breakdown Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-amber-600 dark:text-amber-400">INGCO Line</span>
+              <p id="analysis-ingco-summary" class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">Reps: 0 · Sales: 0</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300">INGCO</span>
+          </div>
+
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-sky-600 dark:text-sky-400">WADFOW Line</span>
+              <p id="analysis-wadfow-summary" class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">Reps: 0 · Sales: 0</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300">WADFOW</span>
+          </div>
+
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-rose-600 dark:text-rose-400">On LEAVE Today</span>
+              <p id="analysis-leave-summary" class="text-xs text-slate-600 dark:text-slate-300 mt-0.5 truncate">None</p>
+            </div>
+            <span id="analysis-leave-count-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300">0 Leave</span>
+          </div>
+        </div>
+
+        <!-- ASM Passcode Changer & Live Supabase Sync Settings -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Area Manager Passcode Changer -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">
+                  Passcode Settings · Passcode මාරු කිරීම
+                </h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">
+                  ඕනෑම වේලාවක Rep Passcode හෝ Area Manager Passcode (හෝ දෙකම) වෙනස් කරන්න.
+                </p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">ASM Only</span>
+            </div>
+
+            <form id="passcode-change-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="new-rep-passcode-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  New Rep Passcode
+                </label>
+                <input
+                  id="new-rep-passcode-input"
+                  type="text"
+                  placeholder="අලුත් Rep Passcode"
+                  class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-semibold text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+                />
+              </div>
+              <div>
+                <label for="new-asm-passcode-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  New Area Manager Passcode
+                </label>
+                <input
+                  id="new-asm-passcode-input"
+                  type="text"
+                  placeholder="අලුත් ASM Passcode"
+                  class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-semibold text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+                />
+              </div>
+              <div class="sm:col-span-2 flex justify-end">
+                <button
+                  type="submit"
+                  class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer"
+                >
+                  Save Passcodes
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Optional Supabase Live Sync Config -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">
+                  Live Cloud Sync (Supabase · Optional)
+                </h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">
+                  Repලා link එකෙන් දාන data live ලබා ගැනීමට Supabase URL &amp; anon key යොදන්න (නැතිනම් localStorage භාවිත වේ).
+                </p>
+              </div>
+              <span id="live-sync-status-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                Local Mode
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="supabase-url-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Supabase Project URL
+                </label>
+                <input
+                  id="supabase-url-input"
+                  type="url"
+                  placeholder="https://xxxx.supabase.co"
+                  class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-emerald-500"
+                />
+              </div>
+              <div>
+                <label for="supabase-key-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Supabase anon Key
+                </label>
+                <input
+                  id="supabase-key-input"
+                  type="password"
+                  placeholder="eyJhbGciOi..."
+                  class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-emerald-500"
+                />
+              </div>
+              <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">
+                  Table: <code class="font-mono">daily_reports(report_date, payload)</code>
+                </span>
+                <button
+                  id="connect-supabase-btn"
+                  type="button"
+                  class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer"
+                >
+                  Connect &amp; Sync Live
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ASM Settings & Fillable Summary Controls -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Header, Rep Management & Row Editor (7 cols) -->
+          <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                  Report Header, Rep Management &amp; Rows
+                </h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">
+                  අලුත් Repලා Add කරන්න, Edit/Delete කරන්න, INGCO/WADFOW තෝරන්න හෝ LEAVE සලකුණු කරන්න.
+                </p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button
+                  id="add-rep-row-btn"
+                  type="button"
+                  class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer"
+                >
+                  + Add Rep
+                </button>
+                <button
+                  id="reset-sample-btn"
+                  type="button"
+                  class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer"
+                >
+                  Sample Reset
+                </button>
+              </div>
+            </div>
+
+            <!-- ASM Header Title Config -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
+              <div>
+                <label for="asm-title-input" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                  Table Top Title (ASM නම)
+                </label>
+                <input
+                  id="asm-title-input"
+                  type="text"
+                  class="w-full rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+                />
+              </div>
+              <div>
+                <label for="asm-area-input" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                  ASM Area (ප්‍රදේශය)
+                </label>
+                <input
+                  id="asm-area-input"
+                  type="text"
+                  class="w-full rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-semibold text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+                />
+              </div>
+            </div>
+
+            <!-- Interactive Editable Rows List -->
+            <div id="asm-rows-editor" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Area Manager Fillable Lower Summary Block (5 cols) -->
+          <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                Area Manager Fillable Block · ASM පුරවන විස්තර
+              </h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Table එකේ පහළ grey කොටසේ Area Manager විසින් පුරවන විස්තර මෙහි ඇතුළත් කරන්න.
+              </p>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <label for="asm-field-asm" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  ASM (Area / Leave &amp; Notes)
+                </label>
+                <input
+                  id="asm-field-asm"
+                  type="text"
+                  placeholder="Ambanpola area"
+                  class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label for="asm-field-rep" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  REP (Focus / Selected Rep)
+                </label>
+                <input
+                  id="asm-field-rep"
+                  type="text"
+                  placeholder="Pasan"
+                  class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label for="asm-field-sales" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  SALES (ASM Remark / Target Note)
+                </label>
+                <input
+                  id="asm-field-sales"
+                  type="text"
+                  placeholder="Sales remark / target status..."
+                  class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label for="asm-field-collection" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  COLLECTION (ASM Collection Note)
+                </label>
+                <input
+                  id="asm-field-collection"
+                  type="text"
+                  placeholder="Collection status / cheque / cash note..."
+                  class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label for="asm-field-visit" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  VISIT (Focus Visit Count / Note)
+                </label>
+                <input
+                  id="asm-field-visit"
+                  type="text"
+                  placeholder="5"
+                  class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label for="asm-field-new-dealer" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  NEW DEALER (ASM New Dealer Details)
+                </label>
+                <input
+                  id="asm-field-new-dealer"
+                  type="text"
+                  placeholder="New dealer name / shop / remark..."
+                  class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+                />
+              </div>
+            </div>
+
+            <!-- Export & WhatsApp Actions -->
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row gap-3">
+              <button
+                id="download-png-btn"
+                type="button"
+                class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white text-sm font-bold shadow-md shadow-indigo-600/20 cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"></path>
+                </svg>
+                <span>Download PNG (A4)</span>
+              </button>
+
+              <button
+                id="send-whatsapp-btn"
+                type="button"
+                class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white text-sm font-bold shadow-md shadow-emerald-600/20 cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                </svg>
+                <span>Send to WhatsApp</span>
+              </button>
+            </div>
+
+            <p class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-950/60 p-3 rounded-xl border border-slate-200/70 dark:border-slate-800">
+              <strong>WhatsApp සටහන:</strong> "Send to WhatsApp" එබූ විට A4 PNG පින්තූරය Download වී WhatsApp විවෘත වේ. එහිදී ඔබේ WhatsApp Group එක තෝරා Download වූ PNG පින්තූරය Attach කර යවන්න.
+            </p>
+          </div>
+        </div>
+
+        <!-- A4 PROPORTIONED REPORT PREVIEW (Exact Source of PNG Export) -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                A4 Report Preview · A4 වාර්තා පෙරදසුන (PNG Output)
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                A4 ප්‍රමාණයේ අනුපාතයට (794×1123 px) සකස් කර ඇත — කිසිදු අංකයක් #### ලෙස කැපී නොයයි.
+              </p>
+            </div>
+          </div>
+
+          <div class="w-full overflow-x-auto pb-3 flex justify-center bg-slate-200/70 dark:bg-slate-950 p-4 rounded-2xl border border-slate-300/70 dark:border-slate-800">
+            <!-- A4 Sheet Container -->
+            <div id="a4-report-sheet" class="a4-sheet p-7 flex flex-col justify-between shadow-lg">
+              <div>
+                <!-- Top Header Banner matching image_5a01ff.png -->
+                <div class="bg-[#0b5394] text-white text-center font-extrabold text-lg tracking-wide py-2.5 px-4 border-[1.5px] border-[#1e293b]">
+                  <span id="sheet-header-title">17.12.2026 ASM PRIYANTHA</span>
+                </div>
+
+                <!-- Main Data Table -->
+                <table class="a4-table mt-0">
+                  <colgroup>
+                    <col style="width: 24%;" />
+                    <col style="width: 14%;" />
+                    <col style="width: 15%;" />
+                    <col style="width: 10%;" />
+                    <col style="width: 10%;" />
+                    <col style="width: 10%;" />
+                    <col style="width: 15%;" />
+                  </colgroup>
+                  <thead>
+                    <tr class="bg-[#9fc5e8] text-slate-950 font-extrabold text-center">
+                      <th class="text-left">REP</th>
+                      <th class="text-right">SALES</th>
+                      <th class="text-right">COLLECTION</th>
+                      <th class="text-center">VISIT</th>
+                      <th class="text-center">NEW</th>
+                      <th class="text-center">Reg.</th>
+                      <th class="text-right">KM</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sheet-rep-tbody">
+                    <!-- Rows rendered dynamically -->
+                  </tbody>
+                  <tfoot>
+                    <!-- TOTAL Row (Green highlight like image_5a01ff.png) -->
+                    <tr class="bg-[#76b852] text-slate-950 font-extrabold">
+                      <td class="text-left">TOTAL</td>
+                      <td id="sheet-total-sales" class="text-right tabular-nums">0</td>
+                      <td id="sheet-total-collection" class="text-right tabular-nums">0</td>
+                      <td id="sheet-total-visit" class="text-center tabular-nums">0</td>
+                      <td id="sheet-total-new" class="text-center tabular-nums">0</td>
+                      <td id="sheet-total-reg" class="text-center tabular-nums">0</td>
+                      <td id="sheet-total-km" class="text-right tabular-nums">0</td>
+                    </tr>
+                  </tfoot>
+                </table>
+
+                <!-- Lower Grey ASM Fillable Summary Section matching image_5a01ff.png -->
+                <table class="a4-table mt-0">
+                  <colgroup>
+                    <col style="width: 24%;" />
+                    <col style="width: 76%;" />
+                  </colgroup>
+                  <tbody class="bg-[#d9d9d9] text-slate-950 font-semibold">
+                    <tr>
+                      <td class="font-extrabold bg-[#c9c9c9]">ASM</td>
+                      <td id="sheet-asm-val" class="font-bold">Ambanpola area</td>
+                    </tr>
+                    <tr>
+                      <td class="font-extrabold bg-[#c9c9c9]">REP</td>
+                      <td id="sheet-rep-val" class="font-bold">Pasan</td>
+                    </tr>
+                    <tr>
+                      <td class="font-extrabold bg-[#c9c9c9]">SALES</td>
+                      <td id="sheet-sales-val">-</td>
+                    </tr>
+                    <tr>
+                      <td class="font-extrabold bg-[#c9c9c9]">COLLECTION</td>
+                      <td id="sheet-collection-val">-</td>
+                    </tr>
+                    <tr>
+                      <td class="font-extrabold bg-[#c9c9c9]">VISIT</td>
+                      <td id="sheet-visit-val" class="font-bold">5</td>
+                    </tr>
+                    <tr>
+                      <td class="font-extrabold bg-[#c9c9c9]">NEW DEALER</td>
+                      <td id="sheet-new-dealer-val">-</td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <!-- Concise Summary Analysis Strip inside A4 Sheet -->
+                <div class="mt-5 p-3.5 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-800 grid grid-cols-3 gap-3">
+                  <div>
+                    <span class="font-bold block text-slate-600">TOP REP (SALES)</span>
+                    <span id="sheet-analysis-top-rep" class="font-extrabold text-sm text-slate-950">-</span>
+                  </div>
+                  <div>
+                    <span class="font-bold block text-slate-600">AVG SALES / VISIT</span>
+                    <span id="sheet-analysis-avg-visit" class="font-extrabold text-sm text-slate-950">0</span>
+                  </div>
+                  <div>
+                    <span class="font-bold block text-slate-600">LINES / LEAVE</span>
+                    <span id="sheet-analysis-lines-leave" class="font-extrabold text-sm text-slate-950">-</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- A4 Footer -->
+              <div class="pt-4 border-t border-slate-300 flex items-center justify-between text-[11px] text-slate-500">
+                <span>Daily Field Summary Report · A4 Format</span>
+                <span id="sheet-footer-meta">Generated on 17.12.2026</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Rep View Table Preview -->
+      <section id="rep-live-table-section" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white mb-3">
+          අද දින ඇතුළත් කර ඇති වාර්තා · Today's Submitted Entries
+        </h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-b border-slate-200 dark:border-slate-700">
+                <th class="py-2.5 px-3 font-bold">REP</th>
+                <th class="py-2.5 px-3 font-bold">LINE</th>
+                <th class="py-2.5 px-3 font-bold text-right">SALES</th>
+                <th class="py-2.5 px-3 font-bold text-right">COLLECTION</th>
+                <th class="py-2.5 px-3 font-bold text-center">VISIT</th>
+                <th class="py-2.5 px-3 font-bold text-center">NEW</th>
+                <th class="py-2.5 px-3 font-bold text-center">Reg.</th>
+                <th class="py-2.5 px-3 font-bold text-right">KM</th>
+              </tr>
+            </thead>
+            <tbody id="rep-preview-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    /**
+     * Area Manager Daily Report & A4 PNG Exporter
+     * Features:
+     * - Passcode Gate with separate Rep Passcode (default 1111) and ASM Passcode (default 9999)
+     * - Area Manager Passcode Changer anytime after ASM login
+     * - Calendar Date Picker (YYYY-MM-DD) storing and loading per-date reports
+     * - Rep View (select/add rep, INGCO/WADFOW line, LEAVE + note or metrics)
+     * - Area Manager View (add/edit/delete rep, brand/leave controls, header/area & fillable block, live KPIs/breakdown, A4 PNG export, WhatsApp share)
+     * - Optional Supabase live sync with automatic localStorage fallback
+     */
+    (function () {
+      'use strict';
+
+      const STORAGE_PREFIX = 'asm_daily_report_v3_';
+      const PASSCODES_KEY = 'asm_daily_report_passcodes_v3';
+      const SUPABASE_CFG_KEY = 'asm_daily_report_supabase_v3';
+      const THEME_KEY = 'asm_daily_report_theme_v3';
+      const DEFAULT_DATE = '2026-12-17';
+
+      function createDefaultRows() {
+        return [
+          { id: 'r1', rep: 'INDIKA', brand: 'INGCO', isLeave: false, leaveNote: '', rowTint: 'yellow', sales: 0, collection: 0, visit: 6, newDealer: 0, reg: 0, km: 175 },
+          { id: 'r2', rep: 'GALKOTUWA', brand: 'INGCO', isLeave: false, leaveNote: '', rowTint: 'yellow', sales: 0, collection: 76724, visit: 7, newDealer: 1, reg: 0, km: 160 },
+          { id: 'r3', rep: 'DARSHANA', brand: 'WADFOW', isLeave: false, leaveNote: '', rowTint: 'yellow', sales: 46700, collection: 56475, visit: 7, newDealer: 0, reg: 0, km: 84 },
+          { id: 'r4', rep: 'MILINDA', brand: 'INGCO', isLeave: false, leaveNote: '', rowTint: 'yellow', sales: 70680, collection: 0, visit: 5, newDealer: 0, reg: 0, km: 193 },
+          { id: 'r5', rep: 'ASELA (RA...)', brand: 'WADFOW', isLeave: false, leaveNote: '', rowTint: 'blue', sales: 61850, collection: 0, visit: 5, newDealer: 0, reg: 0, km: 164 },
+          { id: 'r6', rep: 'PASAN', brand: 'WADFOW', isLeave: false, leaveNote: '', rowTint: 'blue', sales: 0, collection: 0, visit: 5, newDealer: 0, reg: 0, km: 87 },
+          { id: 'r7', rep: 'PUSHPAKUMARA', brand: 'INGCO', isLeave: false, leaveNote: '', rowTint: 'blue', sales: 50110, collection: 0, visit: 6, newDealer: 0, reg: 0, km: 138 },
+        ];
+      }
+
+      function createDefaultDayReport(isoDate) {
+        return {
+          date: isoDate,
+          title: `${formatDotDate(isoDate)} ASM PRIYANTHA`,
+          area: 'Ambanpola area',
+          rows: createDefaultRows(),
+          asmSummary: {
+            asm: 'Ambanpola area',
+            rep: 'Pasan',
+            sales: '',
+            collection: '',
+            visit: '5',
+            newDealer: '',
+          },
+        };
+      }
+
+      const state = {
+        role: null, // null (locked) | 'rep' | 'asm'
+        selectedDate: DEFAULT_DATE,
+        report: createDefaultDayReport(DEFAULT_DATE),
+        passcodes: {
+          rep: '1111',
+          asm: '9999',
+        },
+        supabase: {
+          url: '',
+          anonKey: '',
+          connected: false,
+        },
+        theme: 'dark',
+      };
+
+      let toastTimer = null;
+
+      const dom = {
+        html: document.documentElement,
+        toastBanner: document.getElementById('toast-banner'),
+        toastMessage: document.getElementById('toast-message'),
+        toastClose: document.getElementById('toast-close'),
+        // Gate Screen
+        roleScreen: document.getElementById('role-selection-screen'),
+        passcodeLoginForm: document.getElementById('passcode-login-form'),
+        accessPasscodeInput: document.getElementById('access-passcode-input'),
+        passcodeErrorMsg: document.getElementById('passcode-error-msg'),
+        entryThemeToggle: document.getElementById('entry-theme-toggle'),
+        // Workspace
+        workspaceApp: document.getElementById('workspace-app'),
+        activeRoleBadge: document.getElementById('active-role-badge'),
+        workspaceTitleBanner: document.getElementById('workspace-title-banner'),
+        workspaceSubtitle: document.getElementById('workspace-subtitle'),
+        reportDatePicker: document.getElementById('report-date-picker'),
+        refreshLiveBtn: document.getElementById('refresh-live-btn'),
+        switchRoleBtn: document.getElementById('switch-role-btn'),
+        appThemeToggle: document.getElementById('app-theme-toggle'),
+        // Rep View
+        repViewPanel: document.getElementById('rep-view-panel'),
+        repLiveTableSection: document.getElementById('rep-live-table-section'),
+        repSelectedDatePill: document.getElementById('rep-selected-date-pill'),
+        repEntryForm: document.getElementById('rep-entry-form'),
+        repNameSelect: document.getElementById('rep-name-select'),
+        repCustomName: document.getElementById('rep-custom-name'),
+        repBrandSelect: document.getElementById('rep-brand-select'),
+        repLeaveCheckbox: document.getElementById('rep-leave-checkbox'),
+        repLeaveNoteWrapper: document.getElementById('rep-leave-note-wrapper'),
+        repLeaveNoteInput: document.getElementById('rep-leave-note-input'),
+        repNumericFields: document.getElementById('rep-numeric-fields'),
+        repSalesInput: document.getElementById('rep-sales-input'),
+        repCollectionInput: document.getElementById('rep-collection-input'),
+        repVisitInput: document.getElementById('rep-visit-input'),
+        repNewInput: document.getElementById('rep-new-input'),
+        repRegInput: document.getElementById('rep-reg-input'),
+        repKmInput: document.getElementById('rep-km-input'),
+        repPreviewTbody: document.getElementById('rep-preview-tbody'),
+        // ASM View & Controls
+        asmViewPanel: document.getElementById('asm-view-panel'),
+        passcodeChangeForm: document.getElementById('passcode-change-form'),
+        newRepPasscodeInput: document.getElementById('new-rep-passcode-input'),
+        newAsmPasscodeInput: document.getElementById('new-asm-passcode-input'),
+        supabaseUrlInput: document.getElementById('supabase-url-input'),
+        supabaseKeyInput: document.getElementById('supabase-key-input'),
+        connectSupabaseBtn: document.getElementById('connect-supabase-btn'),
+        liveSyncStatusBadge: document.getElementById('live-sync-status-badge'),
+        addRepRowBtn: document.getElementById('add-rep-row-btn'),
+        resetSampleBtn: document.getElementById('reset-sample-btn'),
+        asmTitleInput: document.getElementById('asm-title-input'),
+        asmAreaInput: document.getElementById('asm-area-input'),
+        asmRowsEditor: document.getElementById('asm-rows-editor'),
+        asmFieldAsm: document.getElementById('asm-field-asm'),
+        asmFieldRep: document.getElementById('asm-field-rep'),
+        asmFieldSales: document.getElementById('asm-field-sales'),
+        asmFieldCollection: document.getElementById('asm-field-collection'),
+        asmFieldVisit: document.getElementById('asm-field-visit'),
+        asmFieldNewDealer: document.getElementById('asm-field-new-dealer'),
+        downloadPngBtn: document.getElementById('download-png-btn'),
+        sendWhatsappBtn: document.getElementById('send-whatsapp-btn'),
+        // KPI & Analysis
+        kpiTotalSales: document.getElementById('kpi-total-sales'),
+        kpiTotalCollection: document.getElementById('kpi-total-collection'),
+        kpiTotalVisits: document.getElementById('kpi-total-visits'),
+        kpiTotalNewReg: document.getElementById('kpi-total-new-reg'),
+        kpiTotalKm: document.getElementById('kpi-total-km'),
+        kpiTopRep: document.getElementById('kpi-top-rep'),
+        kpiAvgPerVisit: document.getElementById('kpi-avg-per-visit'),
+        analysisIngcoSummary: document.getElementById('analysis-ingco-summary'),
+        analysisWadfowSummary: document.getElementById('analysis-wadfow-summary'),
+        analysisLeaveSummary: document.getElementById('analysis-leave-summary'),
+        analysisLeaveCountBadge: document.getElementById('analysis-leave-count-badge'),
+        // A4 Sheet Elements
+        a4ReportSheet: document.getElementById('a4-report-sheet'),
+        sheetHeaderTitle: document.getElementById('sheet-header-title'),
+        sheetRepTbody: document.getElementById('sheet-rep-tbody'),
+        sheetTotalSales: document.getElementById('sheet-total-sales'),
+        sheetTotalCollection: document.getElementById('sheet-total-collection'),
+        sheetTotalVisit: document.getElementById('sheet-total-visit'),
+        sheetTotalNew: document.getElementById('sheet-total-new'),
+        sheetTotalReg: document.getElementById('sheet-total-reg'),
+        sheetTotalKm: document.getElementById('sheet-total-km'),
+        sheetAsmVal: document.getElementById('sheet-asm-val'),
+        sheetRepVal: document.getElementById('sheet-rep-val'),
+        sheetSalesVal: document.getElementById('sheet-sales-val'),
+        sheetCollectionVal: document.getElementById('sheet-collection-val'),
+        sheetVisitVal: document.getElementById('sheet-visit-val'),
+        sheetNewDealerVal: document.getElementById('sheet-new-dealer-val'),
+        sheetAnalysisTopRep: document.getElementById('sheet-analysis-top-rep'),
+        sheetAnalysisAvgVisit: document.getElementById('sheet-analysis-avg-visit'),
+        sheetAnalysisLinesLeave: document.getElementById('sheet-analysis-lines-leave'),
+        sheetFooterMeta: document.getElementById('sheet-footer-meta'),
+      };
+
+      function formatDotDate(isoDate) {
+        const parts = String(isoDate || '').split('-');
+        if (parts.length !== 3) return isoDate || '17.12.2026';
+        return `${parts[2]}.${parts[1]}.${parts[0]}`;
+      }
+
+      function formatNum(n) {
+        const num = Number(n) || 0;
+        return num.toLocaleString('en-US', { maximumFractionDigits: 0 });
+      }
+
+      function toNonNegInt(val) {
+        const parsed = parseInt(val, 10);
+        return Number.isNaN(parsed) || parsed < 0 ? 0 : parsed;
+      }
+
+      function normalizeBrand(b) {
+        return String(b || '').toUpperCase() === 'WADFOW' ? 'WADFOW' : 'INGCO';
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        dom.toastMessage.textContent = msg;
+        dom.toastBanner.classList.remove('hidden');
+        dom.toastBanner.classList.add('flex');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(hideToast, 4500);
+      }
+
+      function hideToast() {
+        dom.toastBanner.classList.add('hidden');
+        dom.toastBanner.classList.remove('flex');
+      }
+
+      function applyTheme(theme) {
+        state.theme = theme === 'light' ? 'light' : 'dark';
+        if (state.theme === 'dark') {
+          dom.html.classList.add('dark');
+        } else {
+          dom.html.classList.remove('dark');
+        }
+        try {
+          localStorage.setItem(THEME_KEY, state.theme);
+        } catch (e) {}
+      }
+
+      function loadPasscodes() {
+        try {
+          const raw = localStorage.getItem(PASSCODES_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state.passcodes.rep = String(parsed.rep || '1111');
+            state.passcodes.asm = String(parsed.asm || '9999');
+          }
+        } catch (e) {}
+      }
+
+      function savePasscodes() {
+        try {
+          localStorage.setItem(PASSCODES_KEY, JSON.stringify(state.passcodes));
+        } catch (e) {}
+      }
+
+      function loadSupabaseConfig() {
+        try {
+          const raw = localStorage.getItem(SUPABASE_CFG_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state.supabase.url = String(parsed.url || '').trim();
+            state.supabase.anonKey = String(parsed.anonKey || '').trim();
+            state.supabase.connected = Boolean(state.supabase.url && state.supabase.anonKey);
+          }
+        } catch (e) {}
+      }
+
+      function saveSupabaseConfig() {
+        try {
+          localStorage.setItem(
+            SUPABASE_CFG_KEY,
+            JSON.stringify({
+              url: state.supabase.url,
+              anonKey: state.supabase.anonKey,
+            })
+          );
+        } catch (e) {}
+      }
+
+      function updateSyncBadge() {
+        if (state.supabase.connected && state.supabase.url && state.supabase.anonKey) {
+          dom.liveSyncStatusBadge.textContent = 'Supabase Live';
+          dom.liveSyncStatusBadge.className =
+            'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
+          dom.workspaceSubtitle.textContent = 'දෛනික වාර්තා පද්ධතිය · Supabase Live Sync Active';
+        } else {
+          dom.liveSyncStatusBadge.textContent = 'Local Mode';
+          dom.liveSyncStatusBadge.className =
+            'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+          dom.workspaceSubtitle.textContent = 'දෛනික වාර්තා පද්ධතිය · Browser Local Storage';
+        }
+      }
+
+      function normalizeRow(r, idx) {
+        const isLeave = Boolean(r.isLeave);
+        return {
+          id: r.id || `r-${idx + 1}-${Date.now()}`,
+          rep: String(r.rep || `REP ${idx + 1}`),
+          brand: normalizeBrand(r.brand),
+          isLeave,
+          leaveNote: String(r.leaveNote || ''),
+          rowTint: isLeave ? 'leave' : r.rowTint || 'none',
+          sales: isLeave ? 0 : toNonNegInt(r.sales),
+          collection: isLeave ? 0 : toNonNegInt(r.collection),
+          visit: isLeave ? 0 : toNonNegInt(r.visit),
+          newDealer: isLeave ? 0 : toNonNegInt(r.newDealer),
+          reg: isLeave ? 0 : toNonNegInt(r.reg),
+          km: isLeave ? 0 : toNonNegInt(r.km),
+        };
+      }
+
+      function parseReportPayload(isoDate, rawObj) {
+        if (!rawObj || typeof rawObj !== 'object') return createDefaultDayReport(isoDate);
+        const rows = Array.isArray(rawObj.rows)
+          ? rawObj.rows.map((r, i) => normalizeRow(r, i))
+          : createDefaultRows();
+        return {
+          date: isoDate,
+          title: rawObj.title || `${formatDotDate(isoDate)} ASM PRIYANTHA`,
+          area: rawObj.area ?? 'Ambanpola area',
+          rows,
+          asmSummary: {
+            asm: rawObj.asmSummary?.asm ?? 'Ambanpola area',
+            rep: rawObj.asmSummary?.rep ?? 'Pasan',
+            sales: rawObj.asmSummary?.sales ?? '',
+            collection: rawObj.asmSummary?.collection ?? '',
+            visit: rawObj.asmSummary?.visit ?? '5',
+            newDealer: rawObj.asmSummary?.newDealer ?? '',
+          },
+        };
+      }
+
+      function loadLocalReportForDate(isoDate) {
+        try {
+          const raw = localStorage.getItem(STORAGE_PREFIX + isoDate);
+          if (raw) {
+            return parseReportPayload(isoDate, JSON.parse(raw));
+          }
+        } catch (err) {
+          console.warn('Error loading local report:', err);
+        }
+        return createDefaultDayReport(isoDate);
+      }
+
+      function saveLocalReportForDate() {
+        try {
+          localStorage.setItem(STORAGE_PREFIX + state.selectedDate, JSON.stringify(state.report));
+        } catch (err) {
+          console.warn('Error saving local report:', err);
+        }
+      }
+
+      // Supabase REST helper for daily_reports table
+      async function pushReportToSupabase(isoDate, reportObj) {
+        if (!state.supabase.connected || !state.supabase.url || !state.supabase.anonKey) return false;
+        const baseUrl = state.supabase.url.replace(/\/+$/, '');
+        const endpoint = `${baseUrl}/rest/v1/daily_reports?on_conflict=report_date`;
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+              apikey: state.supabase.anonKey,
+              Authorization: `Bearer ${state.supabase.anonKey}`,
+              'Content-Type': 'application/json',
+              Prefer: 'resolution=merge-duplicates,return=minimal',
+            },
+            body: JSON.stringify([
+              {
+                report_date: isoDate,
+                payload: reportObj,
+                updated_at: new Date().toISOString(),
+              },
+            ]),
+          });
+          return res.ok;
+        } catch (err) {
+          console.warn('Supabase push failed, using localStorage:', err);
+          return false;
+        }
+      }
+
+      async function pullReportFromSupabase(isoDate) {
+        if (!state.supabase.connected || !state.supabase.url || !state.supabase.anonKey) return null;
+        const baseUrl = state.supabase.url.replace(/\/+$/, '');
+        const endpoint = `${baseUrl}/rest/v1/daily_reports?report_date=eq.${encodeURIComponent(isoDate)}&select=payload`;
+        try {
+          const res = await fetch(endpoint, {
+            method: 'GET',
+            headers: {
+              apikey: state.supabase.anonKey,
+              Authorization: `Bearer ${state.supabase.anonKey}`,
+            },
+          });
+          if (!res.ok) return null;
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
+            return parseReportPayload(isoDate, rows[0].payload);
+          }
+          return null;
+        } catch (err) {
+          console.warn('Supabase pull failed, falling back to localStorage:', err);
+          return null;
+        }
+      }
+
+      function persistCurrentReport() {
+        saveLocalReportForDate();
+        if (state.supabase.connected) {
+          pushReportToSupabase(state.selectedDate, state.report);
+        }
+      }
+
+      async function loadDateReportWithSync(isoDate, notifyUser = false) {
+        state.selectedDate = isoDate;
+        const localReport = loadLocalReportForDate(isoDate);
+        state.report = localReport;
+        renderAll();
+
+        if (state.supabase.connected) {
+          const remoteReport = await pullReportFromSupabase(isoDate);
+          if (remoteReport) {
+            state.report = remoteReport;
+            saveLocalReportForDate();
+            renderAll();
+            if (notifyUser) showToast(`${formatDotDate(isoDate)} Live data sync විය.`);
+          } else if (notifyUser) {
+            showToast(`${formatDotDate(isoDate)} දින වාර්තාව පූරණය විය.`);
+          }
+        } else if (notifyUser) {
+          showToast(`${formatDotDate(isoDate)} දින වාර්තාව පූරණය විය.`);
+        }
+      }
+
+      function computeTotalsAndAnalysis(rows) {
+        let totalSales = 0;
+        let totalCollection = 0;
+        let totalVisit = 0;
+        let totalNew = 0;
+        let totalReg = 0;
+        let totalKm = 0;
+
+        let ingcoCount = 0;
+        let ingcoSales = 0;
+        let wadfowCount = 0;
+        let wadfowSales = 0;
+
+        const leaveItems = [];
+        let topRepName = '-';
+        let topRepSales = -1;
+
+        rows.forEach((rawRow, i) => {
+          const r = normalizeRow(rawRow, i);
+          const brand = normalizeBrand(r.brand);
+
+          if (brand === 'WADFOW') {
+            wadfowCount += 1;
+            wadfowSales += r.sales;
+          } else {
+            ingcoCount += 1;
+            ingcoSales += r.sales;
+          }
+
+          if (r.isLeave) {
+            leaveItems.push(r.leaveNote ? `${r.rep} (${r.leaveNote})` : r.rep);
+            return;
+          }
+
+          totalSales += r.sales;
+          totalCollection += r.collection;
+          totalVisit += r.visit;
+          totalNew += r.newDealer;
+          totalReg += r.reg;
+          totalKm += r.km;
+
+          if (r.sales > topRepSales) {
+            topRepSales = r.sales;
+            topRepName = `${r.rep} [${brand}]`;
+          }
+        });
+
+        const avgSalesPerVisit = totalVisit > 0 ? Math.round(totalSales / totalVisit) : 0;
+
+        return {
+          totalSales,
+          totalCollection,
+          totalVisit,
+          totalNew,
+          totalReg,
+          totalKm,
+          ingcoCount,
+          ingcoSales,
+          wadfowCount,
+          wadfowSales,
+          leaveCount: leaveItems.length,
+          leaveListText: leaveItems.length > 0 ? leaveItems.join(', ') : 'කිසිවෙකු Leave නැත',
+          topRepLabel: topRepSales > 0 ? `${topRepName} (${formatNum(topRepSales)})` : '-',
+          avgSalesPerVisit,
+        };
+      }
+
+      function syncRepLeaveUi() {
+        const isLeave = dom.repLeaveCheckbox.checked;
+        if (isLeave) {
+          dom.repLeaveNoteWrapper.classList.remove('hidden');
+          dom.repNumericFields.classList.add('opacity-45', 'pointer-events-none');
+          [
+            dom.repSalesInput,
+            dom.repCollectionInput,
+            dom.repVisitInput,
+            dom.repNewInput,
+            dom.repRegInput,
+            dom.repKmInput,
+          ].forEach((el) => {
+            el.value = '';
+          });
+        } else {
+          dom.repLeaveNoteWrapper.classList.add('hidden');
+          dom.repNumericFields.classList.remove('opacity-45', 'pointer-events-none');
+        }
+      }
+
+      function renderAll() {
+        const dotDate = formatDotDate(state.selectedDate);
+        dom.reportDatePicker.value = state.selectedDate;
+        dom.repSelectedDatePill.textContent = dotDate;
+        dom.workspaceTitleBanner.textContent = state.report.title || `${dotDate} ASM PRIYANTHA`;
+        updateSyncBadge();
+
+        if (state.role === 'rep') {
+          dom.roleScreen.classList.add('hidden');
+          dom.workspaceApp.classList.remove('hidden');
+          dom.activeRoleBadge.textContent = 'Rep View';
+          dom.activeRoleBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-sky-600 text-white';
+          dom.repViewPanel.classList.remove('hidden');
+          dom.repLiveTableSection.classList.remove('hidden');
+          dom.asmViewPanel.classList.add('hidden');
+        } else if (state.role === 'asm') {
+          dom.roleScreen.classList.add('hidden');
+          dom.workspaceApp.classList.remove('hidden');
+          dom.activeRoleBadge.textContent = 'Area Manager View';
+          dom.activeRoleBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white';
+          dom.repViewPanel.classList.add('hidden');
+          dom.repLiveTableSection.classList.add('hidden');
+          dom.asmViewPanel.classList.remove('hidden');
+        } else {
+          dom.roleScreen.classList.remove('hidden');
+          dom.workspaceApp.classList.add('hidden');
+          return;
+        }
+
+        renderRepSelectAndPreview();
+        renderAsmEditorInputs();
+        renderAnalysisAndA4Sheet();
+      }
+
+      function renderRepSelectAndPreview() {
+        const currentSelectVal = dom.repNameSelect.value;
+        dom.repNameSelect.innerHTML = state.report.rows
+          .map(
+            (r) =>
+              `<option value="${escapeHtml(r.id)}">${escapeHtml(r.rep)} (${escapeHtml(normalizeBrand(r.brand))}${r.isLeave ? ' · LEAVE' : ''})</option>`
+          )
+          .join('');
+
+        if (currentSelectVal && state.report.rows.some((r) => r.id === currentSelectVal)) {
+          dom.repNameSelect.value = currentSelectVal;
+        }
+
+        dom.repPreviewTbody.innerHTML = state.report.rows
+          .map((r) => {
+            const brand = normalizeBrand(r.brand);
+            const brandBadge =
+              brand === 'WADFOW'
+                ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300">WADFOW</span>`
+                : `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300">INGCO</span>`;
+
+            if (r.isLeave) {
+              return `
+                <tr class="bg-rose-500/5 hover:bg-rose-500/10">
+                  <td class="py-2.5 px-3 font-bold text-slate-900 dark:text-white">${escapeHtml(r.rep)}</td>
+                  <td class="py-2.5 px-3">${brandBadge}</td>
+                  <td colspan="6" class="py-2.5 px-3 text-center font-bold text-rose-600 dark:text-rose-400">
+                    LEAVE${r.leaveNote ? ` — ${escapeHtml(r.leaveNote)}` : ''}
+                  </td>
+                </tr>
+              `;
+            }
+
+            return `
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                <td class="py-2.5 px-3 font-bold text-slate-900 dark:text-white">${escapeHtml(r.rep)}</td>
+                <td class="py-2.5 px-3">${brandBadge}</td>
+                <td class="py-2.5 px-3 text-right tabular-nums">${formatNum(r.sales)}</td>
+                <td class="py-2.5 px-3 text-right tabular-nums">${formatNum(r.collection)}</td>
+                <td class="py-2.5 px-3 text-center tabular-nums">${formatNum(r.visit)}</td>
+                <td class="py-2.5 px-3 text-center tabular-nums">${formatNum(r.newDealer)}</td>
+                <td class="py-2.5 px-3 text-center tabular-nums">${formatNum(r.reg)}</td>
+                <td class="py-2.5 px-3 text-right tabular-nums">${formatNum(r.km)}</td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      function renderAsmEditorInputs() {
+        dom.newRepPasscodeInput.value = state.passcodes.rep;
+        dom.newAsmPasscodeInput.value = state.passcodes.asm;
+        dom.supabaseUrlInput.value = state.supabase.url;
+        dom.supabaseKeyInput.value = state.supabase.anonKey;
+
+        dom.asmTitleInput.value = state.report.title;
+        dom.asmAreaInput.value = state.report.area;
+
+        dom.asmFieldAsm.value = state.report.asmSummary.asm;
+        dom.asmFieldRep.value = state.report.asmSummary.rep;
+        dom.asmFieldSales.value = state.report.asmSummary.sales;
+        dom.asmFieldCollection.value = state.report.asmSummary.collection;
+        dom.asmFieldVisit.value = state.report.asmSummary.visit;
+        dom.asmFieldNewDealer.value = state.report.asmSummary.newDealer;
+
+        dom.asmRowsEditor.innerHTML = state.report.rows
+          .map((rawRow, idx) => {
+            const r = normalizeRow(rawRow, idx);
+            const disabledAttr = r.isLeave ? 'disabled' : '';
+            return `
+              <div class="p-3 rounded-xl ${r.isLeave ? 'bg-rose-500/5 border-rose-500/30' : 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800'} border space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold text-slate-400">#${idx + 1}</span>
+                  <div class="flex flex-wrap items-center gap-2 flex-1">
+                    <input
+                      type="text"
+                      data-row-id="${escapeHtml(r.id)}"
+                      data-field="rep"
+                      value="${escapeHtml(r.rep)}"
+                      aria-label="REP name"
+                      class="asm-row-input flex-1 min-w-[120px] rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2.5 py-1 text-xs font-bold text-slate-900 dark:text-white"
+                    />
+                    <select
+                      data-row-id="${escapeHtml(r.id)}"
+                      data-field="brand"
+                      aria-label="Brand line"
+                      class="asm-row-select rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs font-bold text-slate-800 dark:text-slate-100"
+                    >
+                      <option value="INGCO" ${r.brand === 'INGCO' ? 'selected' : ''}>INGCO</option>
+                      <option value="WADFOW" ${r.brand === 'WADFOW' ? 'selected' : ''}>WADFOW</option>
+                    </select>
+                    <select
+                      data-row-id="${escapeHtml(r.id)}"
+                      data-field="rowTint"
+                      aria-label="Row highlight color"
+                      class="asm-row-select rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs text-slate-700 dark:text-slate-200"
+                    >
+                      <option value="yellow" ${r.rowTint === 'yellow' ? 'selected' : ''}>Yellow</option>
+                      <option value="blue" ${r.rowTint === 'blue' ? 'selected' : ''}>Blue</option>
+                      <option value="none" ${r.rowTint === 'none' ? 'selected' : ''}>Plain</option>
+                    </select>
+                    <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-rose-500/10 text-rose-700 dark:text-rose-300 text-xs font-bold cursor-pointer">
+                      <input
+                        type="checkbox"
+                        data-row-id="${escapeHtml(r.id)}"
+                        data-field="isLeave"
+                        ${r.isLeave ? 'checked' : ''}
+                        class="asm-row-checkbox accent-rose-600 cursor-pointer"
+                      />
+                      <span>LEAVE</span>
+                    </label>
+                    <button
+                      type="button"
+                      data-delete-row="${escapeHtml(r.id)}"
+                      title="Delete Rep"
+                      class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10 cursor-pointer"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                ${
+                  r.isLeave
+                    ? `<div>
+                        <input
+                          type="text"
+                          data-row-id="${escapeHtml(r.id)}"
+                          data-field="leaveNote"
+                          value="${escapeHtml(r.leaveNote)}"
+                          placeholder="Leave reason / note (Optional)..."
+                          class="asm-row-input w-full rounded-md bg-white dark:bg-slate-900 border border-rose-300 dark:border-rose-800 px-2.5 py-1 text-xs text-slate-900 dark:text-white"
+                        />
+                      </div>`
+                    : `<div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                        <div>
+                          <span class="block text-[10px] text-slate-500">SALES</span>
+                          <input type="number" min="0" ${disabledAttr} data-row-id="${escapeHtml(r.id)}" data-field="sales" value="${r.sales}" class="asm-row-input w-full rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs tabular-nums" />
+                        </div>
+                        <div>
+                          <span class="block text-[10px] text-slate-500">COLLECTION</span>
+                          <input type="number" min="0" ${disabledAttr} data-row-id="${escapeHtml(r.id)}" data-field="collection" value="${r.collection}" class="asm-row-input w-full rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs tabular-nums" />
+                        </div>
+                        <div>
+                          <span class="block text-[10px] text-slate-500">VISIT</span>
+                          <input type="number" min="0" ${disabledAttr} data-row-id="${escapeHtml(r.id)}" data-field="visit" value="${r.visit}" class="asm-row-input w-full rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs tabular-nums" />
+                        </div>
+                        <div>
+                          <span class="block text-[10px] text-slate-500">NEW</span>
+                          <input type="number" min="0" ${disabledAttr} data-row-id="${escapeHtml(r.id)}" data-field="newDealer" value="${r.newDealer}" class="asm-row-input w-full rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs tabular-nums" />
+                        </div>
+                        <div>
+                          <span class="block text-[10px] text-slate-500">Reg.</span>
+                          <input type="number" min="0" ${disabledAttr} data-row-id="${escapeHtml(r.id)}" data-field="reg" value="${r.reg}" class="asm-row-input w-full rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs tabular-nums" />
+                        </div>
+                        <div>
+                          <span class="block text-[10px] text-slate-500">KM</span>
+                          <input type="number" min="0" ${disabledAttr} data-row-id="${escapeHtml(r.id)}" data-field="km" value="${r.km}" class="asm-row-input w-full rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs tabular-nums" />
+                        </div>
+                      </div>`
+                }
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function getTintBg(row) {
+        if (row.isLeave) return '#fecdd3';
+        if (row.rowTint === 'yellow') return '#fff200';
+        if (row.rowTint === 'blue') return '#00b0f0';
+        return '#ffffff';
+      }
+
+      function renderAnalysisAndA4Sheet() {
+        const stats = computeTotalsAndAnalysis(state.report.rows);
+        const dotDate = formatDotDate(state.selectedDate);
+
+        dom.kpiTotalSales.textContent = formatNum(stats.totalSales);
+        dom.kpiTotalCollection.textContent = formatNum(stats.totalCollection);
+        dom.kpiTotalVisits.textContent = formatNum(stats.totalVisit);
+        dom.kpiTotalNewReg.textContent = `${formatNum(stats.totalNew)} / ${formatNum(stats.totalReg)}`;
+        dom.kpiTotalKm.textContent = formatNum(stats.totalKm);
+        dom.kpiTopRep.textContent = stats.topRepLabel;
+        dom.kpiAvgPerVisit.textContent = `Avg/Visit: ${formatNum(stats.avgSalesPerVisit)} · Leave: ${stats.leaveCount}`;
+
+        dom.analysisIngcoSummary.textContent = `Reps: ${stats.ingcoCount} · Sales: ${formatNum(stats.ingcoSales)}`;
+        dom.analysisWadfowSummary.textContent = `Reps: ${stats.wadfowCount} · Sales: ${formatNum(stats.wadfowSales)}`;
+        dom.analysisLeaveSummary.textContent = stats.leaveListText;
+        dom.analysisLeaveCountBadge.textContent = `${stats.leaveCount} Leave`;
+
+        dom.sheetHeaderTitle.textContent = state.report.title || `${dotDate} ASM PRIYANTHA`;
+
+        dom.sheetRepTbody.innerHTML = state.report.rows
+          .map((rawRow, i) => {
+            const r = normalizeRow(rawRow, i);
+            const bg = getTintBg(r);
+            const repLabel = `${r.rep} (${r.brand === 'WADFOW' ? 'WAD' : 'ING'})`;
+
+            if (r.isLeave) {
+              const leaveText = r.leaveNote ? `LEAVE — ${r.leaveNote}` : 'LEAVE';
+              return `
+                <tr>
+                  <td style="background:${bg};" class="font-bold text-slate-950 text-left">${escapeHtml(repLabel)}</td>
+                  <td colspan="6" style="background:#fff1f2;" class="text-center font-extrabold text-rose-700">${escapeHtml(leaveText)}</td>
+                </tr>
+              `;
+            }
+
+            const newDisplay = r.newDealer > 0 ? formatNum(r.newDealer) : '-';
+            const regDisplay = r.reg > 0 ? formatNum(r.reg) : '-';
+            return `
+              <tr>
+                <td style="background:${bg};" class="font-bold text-slate-950 text-left">${escapeHtml(repLabel)}</td>
+                <td class="text-right tabular-nums text-slate-950">${formatNum(r.sales)}</td>
+                <td class="text-right tabular-nums text-slate-950">${formatNum(r.collection)}</td>
+                <td class="text-center tabular-nums text-slate-950">${formatNum(r.visit)}</td>
+                <td class="text-center tabular-nums text-slate-950">${newDisplay}</td>
+                <td class="text-center tabular-nums text-slate-950">${regDisplay}</td>
+                <td class="text-right tabular-nums font-semibold text-slate-950">${formatNum(r.km)}</td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        dom.sheetTotalSales.textContent = formatNum(stats.totalSales);
+        dom.sheetTotalCollection.textContent = formatNum(stats.totalCollection);
+        dom.sheetTotalVisit.textContent = formatNum(stats.totalVisit);
+        dom.sheetTotalNew.textContent = formatNum(stats.totalNew);
+        dom.sheetTotalReg.textContent = formatNum(stats.totalReg);
+        dom.sheetTotalKm.textContent = formatNum(stats.totalKm);
+
+        const s = state.report.asmSummary;
+        dom.sheetAsmVal.textContent = s.asm || state.report.area || '-';
+        dom.sheetRepVal.textContent = s.rep || '-';
+        dom.sheetSalesVal.textContent = s.sales || '-';
+        dom.sheetCollectionVal.textContent = s.collection || '-';
+        dom.sheetVisitVal.textContent = s.visit || '-';
+        dom.sheetNewDealerVal.textContent = s.newDealer || '-';
+
+        dom.sheetAnalysisTopRep.textContent = stats.topRepLabel;
+        dom.sheetAnalysisAvgVisit.textContent = formatNum(stats.avgSalesPerVisit);
+        dom.sheetAnalysisLinesLeave.textContent = `ING ${formatNum(stats.ingcoSales)} / WAD ${formatNum(stats.wadfowSales)} · L:${stats.leaveCount}`;
+        dom.sheetFooterMeta.textContent = `Date: ${dotDate} · Reps: ${state.report.rows.length}`;
+      }
+
+      function generateA4PngDataUrl() {
+        const scale = 2;
+        const a4Width = 794;
+        const a4Height = 1123;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = a4Width * scale;
+        canvas.height = a4Height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, a4Width, a4Height);
+
+        const padX = 36;
+        const tableWidth = a4Width - padX * 2;
+        let y = 36;
+
+        const stats = computeTotalsAndAnalysis(state.report.rows);
+        const dotDate = formatDotDate(state.selectedDate);
+
+        const bannerH = 44;
+        ctx.fillStyle = '#0b5394';
+        ctx.fillRect(padX, y, tableWidth, bannerH);
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(padX, y, tableWidth, bannerH);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 18px Inter, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(state.report.title || `${dotDate} ASM PRIYANTHA`, a4Width / 2, y + bannerH / 2);
+        y += bannerH;
+
+        const cols = [
+          { label: 'REP', width: tableWidth * 0.24, align: 'left' },
+          { label: 'SALES', width: tableWidth * 0.14, align: 'right' },
+          { label: 'COLLECTION', width: tableWidth * 0.15, align: 'right' },
+          { label: 'VISIT', width: tableWidth * 0.10, align: 'center' },
+          { label: 'NEW', width: tableWidth * 0.10, align: 'center' },
+          { label: 'Reg.', width: tableWidth * 0.10, align: 'center' },
+          { label: 'KM', width: tableWidth * 0.17, align: 'right' },
+        ];
+
+        const rowH = 34;
+
+        let x = padX;
+        cols.forEach((col) => {
+          ctx.fillStyle = '#9fc5e8';
+          ctx.fillRect(x, y, col.width, rowH);
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(x, y, col.width, rowH);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '800 12px Inter, system-ui, sans-serif';
+          ctx.textBaseline = 'middle';
+          if (col.align === 'left') {
+            ctx.textAlign = 'left';
+            ctx.fillText(col.label, x + 8, y + rowH / 2);
+          } else if (col.align === 'right') {
+            ctx.textAlign = 'right';
+            ctx.fillText(col.label, x + col.width - 8, y + rowH / 2);
+          } else {
+            ctx.textAlign = 'center';
+            ctx.fillText(col.label, x + col.width / 2, y + rowH / 2);
+          }
+          x += col.width;
+        });
+        y += rowH;
+
+        state.report.rows.forEach((rawRow, idxRow) => {
+          const r = normalizeRow(rawRow, idxRow);
+          const repText = `${r.rep || '-'} (${r.brand === 'WADFOW' ? 'WAD' : 'ING'})`;
+
+          if (r.isLeave) {
+            const repColW = cols[0].width;
+            const restColW = tableWidth - repColW;
+            ctx.fillStyle = getTintBg(r);
+            ctx.fillRect(padX, y, repColW, rowH);
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1.2;
+            ctx.strokeRect(padX, y, repColW, rowH);
+
+            ctx.fillStyle = '#fff1f2';
+            ctx.fillRect(padX + repColW, y, restColW, rowH);
+            ctx.strokeRect(padX + repColW, y, restColW, rowH);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '700 11.5px Inter, system-ui, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(repText, padX + 8, y + rowH / 2, repColW - 14);
+
+            ctx.fillStyle = '#be123c';
+            ctx.font = '800 12px Inter, system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            const leaveMsg = r.leaveNote ? `LEAVE — ${r.leaveNote}` : 'LEAVE';
+            ctx.fillText(leaveMsg, padX + repColW + restColW / 2, y + rowH / 2, restColW - 16);
+
+            y += rowH;
+            return;
+          }
+
+          const vals = [
+            repText,
+            formatNum(r.sales),
+            formatNum(r.collection),
+            formatNum(r.visit),
+            r.newDealer > 0 ? formatNum(r.newDealer) : '-',
+            r.reg > 0 ? formatNum(r.reg) : '-',
+            formatNum(r.km),
+          ];
+
+          x = padX;
+          vals.forEach((val, idx) => {
+            const col = cols[idx];
+            const cellBg = idx === 0 ? getTintBg(r) : '#ffffff';
+            ctx.fillStyle = cellBg;
+            ctx.fillRect(x, y, col.width, rowH);
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1.2;
+            ctx.strokeRect(x, y, col.width, rowH);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = idx === 0 || idx === 6 ? '700 11.5px Inter, system-ui, sans-serif' : '500 12px Inter, system-ui, sans-serif';
+            ctx.textBaseline = 'middle';
+
+            if (col.align === 'left') {
+              ctx.textAlign = 'left';
+              ctx.fillText(String(val), x + 8, y + rowH / 2, col.width - 14);
+            } else if (col.align === 'right') {
+              ctx.textAlign = 'right';
+              ctx.fillText(String(val), x + col.width - 8, y + rowH / 2, col.width - 14);
+            } else {
+              ctx.textAlign = 'center';
+              ctx.fillText(String(val), x + col.width / 2, y + rowH / 2, col.width - 10);
+            }
+            x += col.width;
+          });
+          y += rowH;
+        });
+
+        const totalVals = [
+          'TOTAL',
+          formatNum(stats.totalSales),
+          formatNum(stats.totalCollection),
+          formatNum(stats.totalVisit),
+          formatNum(stats.totalNew),
+          formatNum(stats.totalReg),
+          formatNum(stats.totalKm),
+        ];
+
+        x = padX;
+        totalVals.forEach((val, idx) => {
+          const col = cols[idx];
+          ctx.fillStyle = '#76b852';
+          ctx.fillRect(x, y, col.width, rowH + 2);
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 1.4;
+          ctx.strokeRect(x, y, col.width, rowH + 2);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '800 12.5px Inter, system-ui, sans-serif';
+          ctx.textBaseline = 'middle';
+          if (col.align === 'left') {
+            ctx.textAlign = 'left';
+            ctx.fillText(val, x + 8, y + (rowH + 2) / 2);
+          } else if (col.align === 'right') {
+            ctx.textAlign = 'right';
+            ctx.fillText(val, x + col.width - 8, y + (rowH + 2) / 2, col.width - 12);
+          } else {
+            ctx.textAlign = 'center';
+            ctx.fillText(val, x + col.width / 2, y + (rowH + 2) / 2);
+          }
+          x += col.width;
+        });
+        y += rowH + 2;
+
+        const s = state.report.asmSummary;
+        const asmRows = [
+          ['ASM', s.asm || state.report.area || '-'],
+          ['REP', s.rep || '-'],
+          ['SALES', s.sales || '-'],
+          ['COLLECTION', s.collection || '-'],
+          ['VISIT', s.visit || '-'],
+          ['NEW DEALER', s.newDealer || '-'],
+        ];
+
+        const labelColW = tableWidth * 0.24;
+        const valColW = tableWidth * 0.76;
+
+        asmRows.forEach(([label, val]) => {
+          ctx.fillStyle = '#c9c9c9';
+          ctx.fillRect(padX, y, labelColW, rowH);
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(padX, y, labelColW, rowH);
+
+          ctx.fillStyle = '#d9d9d9';
+          ctx.fillRect(padX + labelColW, y, valColW, rowH);
+          ctx.strokeRect(padX + labelColW, y, valColW, rowH);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '800 12px Inter, system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, padX + 8, y + rowH / 2);
+
+          ctx.font = '700 12px Inter, system-ui, sans-serif';
+          ctx.fillText(String(val), padX + labelColW + 10, y + rowH / 2, valColW - 20);
+
+          y += rowH;
+        });
+
+        y += 18;
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(padX, y, tableWidth, 64);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padX, y, tableWidth, 64);
+
+        const boxThird = tableWidth / 3;
+        const analysisItems = [
+          ['TOP REP (SALES)', stats.topRepLabel],
+          ['AVG SALES / VISIT', formatNum(stats.avgSalesPerVisit)],
+          ['LINES / LEAVE', `ING ${formatNum(stats.ingcoSales)} / WAD ${formatNum(stats.wadfowSales)} · L:${stats.leaveCount}`],
+        ];
+
+        analysisItems.forEach(([k, v], i) => {
+          const bx = padX + i * boxThird + 14;
+          ctx.fillStyle = '#475569';
+          ctx.font = '700 10px Inter, system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(k, bx, y + 22);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '800 12.5px Inter, system-ui, sans-serif';
+          ctx.fillText(String(v), bx, y + 44, boxThird - 24);
+        });
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '500 11px Inter, system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('Daily Field Summary Report · A4 Format', padX, a4Height - 32);
+        ctx.textAlign = 'right';
+        ctx.fillText(`Date: ${dotDate} · Reps: ${state.report.rows.length}`, a4Width - padX, a4Height - 32);
+
+        return canvas.toDataURL('image/png');
+      }
+
+      function downloadA4Png() {
+        try {
+          const dataUrl = generateA4PngDataUrl();
+          const link = document.createElement('a');
+          const safeTitle = (state.report.title || 'ASM_Report').replace(/[^a-zA-Z0-9._-]+/g, '_');
+          link.download = `${safeTitle}_${state.selectedDate}.png`;
+          link.href = dataUrl;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showToast('A4 PNG පින්තූරය Download විය!');
+        } catch (err) {
+          console.error('PNG export failed:', err);
+          showToast('PNG export කිරීමේදී දෝෂයක් ඇති විය.');
+        }
+      }
+
+      function sendReportToWhatsApp() {
+        downloadA4Png();
+        const stats = computeTotalsAndAnalysis(state.report.rows);
+        const dotDate = formatDotDate(state.selectedDate);
+        const s = state.report.asmSummary;
+
+        const caption = [
+          `*${state.report.title || dotDate + ' ASM REPORT'}*`,
+          `Date: ${dotDate} | Area: ${s.asm || state.report.area || '-'}`,
+          `• TOTAL SALES: ${formatNum(stats.totalSales)} (INGCO: ${formatNum(stats.ingcoSales)} | WADFOW: ${formatNum(stats.wadfowSales)})`,
+          `• TOTAL COLLECTION: ${formatNum(stats.totalCollection)}`,
+          `• TOTAL VISIT: ${formatNum(stats.totalVisit)}`,
+          `• NEW / Reg.: ${formatNum(stats.totalNew)} / ${formatNum(stats.totalReg)}`,
+          `• TOTAL KM: ${formatNum(stats.totalKm)}`,
+          `• LEAVE (${stats.leaveCount}): ${stats.leaveListText}`,
+          s.rep ? `• Focus REP: ${s.rep}` : '',
+          s.newDealer ? `• NEW DEALER: ${s.newDealer}` : '',
+          `_A4 PNG file downloaded — please attach it to your WhatsApp group._`,
+        ]
+          .filter(Boolean)
+          .join('\n');
+
+        const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(caption)}`;
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+      }
+
+      function bindEvents() {
+        dom.toastClose.addEventListener('click', hideToast);
+
+        const handleThemeSwitch = () => applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+        dom.entryThemeToggle.addEventListener('click', handleThemeSwitch);
+        dom.appThemeToggle.addEventListener('click', handleThemeSwitch);
+
+        // Passcode Gate Login
+        dom.passcodeLoginForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const entered = String(dom.accessPasscodeInput.value || '').trim();
+          if (entered === state.passcodes.asm) {
+            state.role = 'asm';
+            dom.passcodeErrorMsg.classList.add('hidden');
+            dom.accessPasscodeInput.value = '';
+            loadDateReportWithSync(state.selectedDate, false);
+            showToast('Area Manager View විවෘත විය.');
+          } else if (entered === state.passcodes.rep) {
+            state.role = 'rep';
+            dom.passcodeErrorMsg.classList.add('hidden');
+            dom.accessPasscodeInput.value = '';
+            loadDateReportWithSync(state.selectedDate, false);
+            showToast('Rep View විවෘත විය.');
+          } else {
+            dom.passcodeErrorMsg.classList.remove('hidden');
+          }
+        });
+
+        // Lock / Log Out
+        dom.switchRoleBtn.addEventListener('click', () => {
+          state.role = null;
+          dom.passcodeErrorMsg.classList.add('hidden');
+          dom.accessPasscodeInput.value = '';
+          renderAll();
+          showToast('System Lock කරන ලදී.');
+        });
+
+        // Refresh / Sync current date
+        dom.refreshLiveBtn.addEventListener('click', () => {
+          loadDateReportWithSync(state.selectedDate, true);
+        });
+
+        // Calendar Date Picker
+        dom.reportDatePicker.addEventListener('change', (e) => {
+          const val = e.target.value;
+          if (!val) return;
+          loadDateReportWithSync(val, true);
+        });
+
+        // Area Manager Passcode Changer
+        dom.passcodeChangeForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const nextRep = String(dom.newRepPasscodeInput.value || '').trim();
+          const nextAsm = String(dom.newAsmPasscodeInput.value || '').trim();
+          if (!nextRep || !nextAsm) {
+            showToast('Rep සහ Area Manager Passcode දෙකම ඇතුළත් කරන්න.');
+            return;
+          }
+          state.passcodes.rep = nextRep;
+          state.passcodes.asm = nextAsm;
+          savePasscodes();
+          showToast('Passcodes සාර්ථකව යාවත්කාලීන කරන ලදී!');
+        });
+
+        // Supabase Live Sync Connect
+        dom.connectSupabaseBtn.addEventListener('click', () => {
+          const url = String(dom.supabaseUrlInput.value || '').trim();
+          const key = String(dom.supabaseKeyInput.value || '').trim();
+          if (!url || !key) {
+            state.supabase.url = '';
+            state.supabase.anonKey = '';
+            state.supabase.connected = false;
+            saveSupabaseConfig();
+            updateSyncBadge();
+            showToast('Local Storage Mode වෙත මාරු විය.');
+            return;
+          }
+          state.supabase.url = url;
+          state.supabase.anonKey = key;
+          state.supabase.connected = true;
+          saveSupabaseConfig();
+          updateSyncBadge();
+          pushReportToSupabase(state.selectedDate, state.report).then((ok) => {
+            showToast(ok ? 'Supabase Live Sync සම්බන්ධ විය!' : 'Supabase URL/Key පරීක්ෂා කරන්න; Local Mode active.');
+          });
+        });
+
+        // Rep Leave Checkbox toggle
+        dom.repLeaveCheckbox.addEventListener('change', syncRepLeaveUi);
+
+        // Rep Entry Form
+        dom.repEntryForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const customName = dom.repCustomName.value.trim();
+          const selectedId = dom.repNameSelect.value;
+          const brand = normalizeBrand(dom.repBrandSelect.value);
+          const isLeave = dom.repLeaveCheckbox.checked;
+          const leaveNote = isLeave ? dom.repLeaveNoteInput.value.trim() : '';
+
+          const sales = isLeave ? 0 : toNonNegInt(dom.repSalesInput.value);
+          const collection = isLeave ? 0 : toNonNegInt(dom.repCollectionInput.value);
+          const visit = isLeave ? 0 : toNonNegInt(dom.repVisitInput.value);
+          const newDealer = isLeave ? 0 : toNonNegInt(dom.repNewInput.value);
+          const reg = isLeave ? 0 : toNonNegInt(dom.repRegInput.value);
+          const km = isLeave ? 0 : toNonNegInt(dom.repKmInput.value);
+
+          if (customName) {
+            state.report.rows.push(
+              normalizeRow(
+                {
+                  id: 'rep-' + Date.now(),
+                  rep: customName.toUpperCase(),
+                  brand,
+                  isLeave,
+                  leaveNote,
+                  rowTint: isLeave ? 'leave' : brand === 'WADFOW' ? 'blue' : 'yellow',
+                  sales,
+                  collection,
+                  visit,
+                  newDealer,
+                  reg,
+                  km,
+                },
+                state.report.rows.length
+              )
+            );
+            dom.repCustomName.value = '';
+          } else {
+            const idx = state.report.rows.findIndex((r) => r.id === selectedId);
+            if (idx !== -1) {
+              const existing = state.report.rows[idx];
+              state.report.rows[idx] = normalizeRow(
+                {
+                  ...existing,
+                  brand,
+                  isLeave,
+                  leaveNote,
+                  rowTint: isLeave ? 'leave' : existing.rowTint === 'leave' ? 'yellow' : existing.rowTint,
+                  sales,
+                  collection,
+                  visit,
+                  newDealer,
+                  reg,
+                  km,
+                },
+                idx
+              );
+            }
+          }
+
+          persistCurrentReport();
+          dom.repEntryForm.reset();
+          dom.repBrandSelect.value = 'INGCO';
+          dom.repLeaveCheckbox.checked = false;
+          syncRepLeaveUi();
+          renderRepSelectAndPreview();
+          renderAnalysisAndA4Sheet();
+          showToast('Rep දත්ත සාර්ථකව Save විය!');
+        });
+
+        // ASM Header & Fillable Block Inputs
+        dom.asmTitleInput.addEventListener('input', (e) => {
+          state.report.title = e.target.value;
+          dom.workspaceTitleBanner.textContent = state.report.title;
+          persistCurrentReport();
+          renderAnalysisAndA4Sheet();
+        });
+
+        dom.asmAreaInput.addEventListener('input', (e) => {
+          state.report.area = e.target.value;
+          persistCurrentReport();
+        });
+
+        const asmSummaryBindings = [
+          [dom.asmFieldAsm, 'asm'],
+          [dom.asmFieldRep, 'rep'],
+          [dom.asmFieldSales, 'sales'],
+          [dom.asmFieldCollection, 'collection'],
+          [dom.asmFieldVisit, 'visit'],
+          [dom.asmFieldNewDealer, 'newDealer'],
+        ];
+
+        asmSummaryBindings.forEach(([inputEl, key]) => {
+          inputEl.addEventListener('input', (e) => {
+            state.report.asmSummary[key] = e.target.value;
+            persistCurrentReport();
+            renderAnalysisAndA4Sheet();
+          });
+        });
+
+        // ASM Row edits, brand/tint changes, leave toggle & delete via delegation
+        dom.asmRowsEditor.addEventListener('input', (e) => {
+          const target = e.target;
+          if (!target.classList.contains('asm-row-input')) return;
+          const rowId = target.getAttribute('data-row-id');
+          const field = target.getAttribute('data-field');
+          const row = state.report.rows.find((r) => r.id === rowId);
+          if (!row || !field) return;
+
+          if (field === 'rep' || field === 'leaveNote') {
+            row[field] = target.value;
+          } else {
+            row[field] = toNonNegInt(target.value);
+          }
+          persistCurrentReport();
+          renderAnalysisAndA4Sheet();
+        });
+
+        dom.asmRowsEditor.addEventListener('change', (e) => {
+          const target = e.target;
+          const rowId = target.getAttribute('data-row-id');
+          const field = target.getAttribute('data-field');
+          const row = state.report.rows.find((r) => r.id === rowId);
+          if (!row || !field) return;
+
+          if (target.classList.contains('asm-row-checkbox') && field === 'isLeave') {
+            row.isLeave = target.checked;
+            if (row.isLeave) {
+              row.sales = 0;
+              row.collection = 0;
+              row.visit = 0;
+              row.newDealer = 0;
+              row.reg = 0;
+              row.km = 0;
+              row.rowTint = 'leave';
+            } else if (row.rowTint === 'leave') {
+              row.rowTint = 'none';
+            }
+            persistCurrentReport();
+            renderAsmEditorInputs();
+            renderAnalysisAndA4Sheet();
+            return;
+          }
+
+          if (target.classList.contains('asm-row-select')) {
+            if (field === 'brand') {
+              row.brand = normalizeBrand(target.value);
+            } else if (field === 'rowTint') {
+              row.rowTint = target.value;
+            }
+            persistCurrentReport();
+            renderAnalysisAndA4Sheet();
+          }
+        });
+
+        dom.asmRowsEditor.addEventListener('click', (e) => {
+          const delBtn = e.target.closest('button[data-delete-row]');
+          if (!delBtn) return;
+          const rowId = delBtn.getAttribute('data-delete-row');
+          state.report.rows = state.report.rows.filter((r) => r.id !== rowId);
+          persistCurrentReport();
+          renderAsmEditorInputs();
+          renderAnalysisAndA4Sheet();
+          showToast('Rep ඉවත් කරන ලදී.');
+        });
+
+        dom.addRepRowBtn.addEventListener('click', () => {
+          state.report.rows.push(
+            normalizeRow(
+              {
+                id: 'rep-' + Date.now(),
+                rep: 'NEW REP',
+                brand: 'INGCO',
+                isLeave: false,
+                leaveNote: '',
+                rowTint: 'none',
+                sales: 0,
+                collection: 0,
+                visit: 0,
+                newDealer: 0,
+                reg: 0,
+                km: 0,
+              },
+              state.report.rows.length
+            )
+          );
+          persistCurrentReport();
+          renderAsmEditorInputs();
+          renderAnalysisAndA4Sheet();
+          showToast('අලුත් Rep එක් කරන ලදී.');
+        });
+
+        dom.resetSampleBtn.addEventListener('click', () => {
+          state.report = createDefaultDayReport(state.selectedDate);
+          persistCurrentReport();
+          renderAsmEditorInputs();
+          renderAnalysisAndA4Sheet();
+          showToast('Sample දත්ත නැවත සකස් කරන ලදී.');
+        });
+
+        dom.downloadPngBtn.addEventListener('click', downloadA4Png);
+        dom.sendWhatsappBtn.addEventListener('click', sendReportToWhatsApp);
+      }
+
+      function init() {
+        try {
+          const savedTheme = localStorage.getItem(THEME_KEY);
+          if (savedTheme) applyTheme(savedTheme);
+        } catch (e) {}
+
+        loadPasscodes();
+        loadSupabaseConfig();
+        state.report = loadLocalReportForDate(state.selectedDate);
+        bindEvents();
+        syncRepLeaveUi();
+        renderAll();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
