@@ -145,16 +145,6 @@
         </button>
       </form>
 
-      <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-500 dark:text-slate-400">
-        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
-          <span class="font-bold text-sky-600 dark:text-sky-400 block">Rep View Default Passcode</span>
-          <span>Default: <strong class="text-slate-800 dark:text-slate-200">1111</strong> (ASM ට වෙනස් කළ හැක)</span>
-        </div>
-        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
-          <span class="font-bold text-indigo-600 dark:text-indigo-400 block">Area Manager Default Passcode</span>
-          <span>Default: <strong class="text-slate-800 dark:text-slate-200">9999</strong> (ASM ට වෙනස් කළ හැක)</span>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -333,7 +323,7 @@
                 type="number"
                 min="0"
                 step="1"
-                placeholder="0"
+                value="0" inputmode="numeric" placeholder="0"
                 class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500"
               />
             </div>
@@ -347,7 +337,7 @@
                 type="number"
                 min="0"
                 step="1"
-                placeholder="0"
+                value="0" inputmode="numeric" placeholder="0"
                 class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500"
               />
             </div>
@@ -361,7 +351,7 @@
                 type="number"
                 min="0"
                 step="1"
-                placeholder="0"
+                value="0" inputmode="numeric" placeholder="0"
                 class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500"
               />
             </div>
@@ -375,7 +365,7 @@
                 type="number"
                 min="0"
                 step="1"
-                placeholder="0"
+                value="0" inputmode="numeric" placeholder="0"
                 class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500"
               />
             </div>
@@ -389,7 +379,7 @@
                 type="number"
                 min="0"
                 step="1"
-                placeholder="0"
+                value="0" inputmode="numeric" placeholder="0"
                 class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500"
               />
             </div>
@@ -403,7 +393,7 @@
                 type="number"
                 min="0"
                 step="1"
-                placeholder="0"
+                value="0" inputmode="numeric" placeholder="0"
                 class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500"
               />
             </div>
@@ -942,8 +932,17 @@
       const PASSCODES_KEY = 'asm_daily_report_passcodes_v3';
       const SUPABASE_CFG_KEY = 'asm_daily_report_supabase_v3';
       const THEME_KEY = 'asm_daily_report_theme_v3';
-      const DEFAULT_DATE = '2026-12-17';
+      const DEFAULT_DATE = (function () {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+      })();
       const AUTO_SYNC_INTERVAL_MS = 15000;
+
+      // ====== PERMANENT SUPABASE CONNECTION (edit these two lines) ======
+      const DEFAULT_SUPABASE_URL = 'https://zcyvfmgvjtcgvlgakqvi.supabase.co';
+      const DEFAULT_SUPABASE_KEY = 'PASTE_YOUR_PUBLISHABLE_KEY_HERE';
+      // ==================================================================
 
       function createDefaultRows() {
         return [
@@ -1173,6 +1172,15 @@
             state.supabase.connected = Boolean(state.supabase.url && state.supabase.anonKey);
           }
         } catch (e) {}
+        // Built-in default connection: used whenever nothing is saved in the browser,
+        // so the app auto-connects after Chrome is closed/reopened or on another device.
+        if (!state.supabase.url || !state.supabase.anonKey) {
+          if (DEFAULT_SUPABASE_URL && DEFAULT_SUPABASE_KEY && !DEFAULT_SUPABASE_KEY.startsWith('PASTE_')) {
+            state.supabase.url = DEFAULT_SUPABASE_URL;
+            state.supabase.anonKey = DEFAULT_SUPABASE_KEY;
+            state.supabase.connected = true;
+          }
+        }
       }
 
       function saveSupabaseConfig() {
@@ -1333,8 +1341,9 @@
       function persistCurrentReport() {
         saveLocalReportForDate();
         if (state.supabase.connected) {
-          pushReportToSupabase(state.selectedDate, state.report);
+          return pushReportToSupabase(state.selectedDate, state.report);
         }
+        return Promise.resolve(null);
       }
 
       function isUserTypingInAsmEditor() {
@@ -1484,7 +1493,7 @@
             dom.repRegInput,
             dom.repKmInput,
           ].forEach((el) => {
-            el.value = '';
+            el.value = '0';
           });
         } else {
           dom.repLeaveNoteWrapper.classList.add('hidden');
@@ -2166,9 +2175,24 @@
           saveSupabaseConfig();
           updateSyncBadge();
           startAutoSyncLoop();
-          pushReportToSupabase(state.selectedDate, state.report).then((ok) => {
+          // Pull first so connecting from a new device never overwrites existing cloud data with an empty report
+          pullReportFromSupabase(state.selectedDate).then(async (remote) => {
+            if (remote) {
+              state.report = remote;
+              state.lastSyncedJson = JSON.stringify(remote);
+              saveLocalReportForDate();
+              renderAll();
+              showToast('Supabase Live Sync සම්බන්ධ විය! Cloud data load විය.');
+              return;
+            }
+            const ok = await pushReportToSupabase(state.selectedDate, state.report);
             showToast(ok ? 'Supabase Live Sync සම්බන්ධ විය!' : 'Supabase URL/Key පරීක්ෂා කරන්න; Local Mode active. [' + lastSupabaseError + ']');
           });
+        });
+
+        // Rep numeric fields default to 0; select the 0 on focus so typing replaces it
+        [dom.repSalesInput, dom.repCollectionInput, dom.repVisitInput, dom.repNewInput, dom.repRegInput, dom.repKmInput].forEach((el) => {
+          el.addEventListener('focus', () => { setTimeout(() => { try { el.select(); } catch (e) {} }, 0); });
         });
 
         // Rep Leave Checkbox toggle
@@ -2234,7 +2258,8 @@
             }
           }
 
-          persistCurrentReport();
+          const savedDate = state.selectedDate;
+          const pushPromise = persistCurrentReport();
           dom.repEntryForm.reset();
           dom.repBrandSelect.value = 'INGCO';
           dom.repLeaveCheckbox.checked = false;
@@ -2243,7 +2268,12 @@
           // Refresh the Area Manager's editable REP table after a REP submits data.
           renderAsmEditorInputs();
           renderAnalysisAndA4Sheet();
-          showToast(state.supabase.connected ? 'Rep දත්ත Save වී Live Sync විය!' : 'Rep දත්ත Save විය (Local Mode).');
+          showToast('Save වෙමින්...');
+          pushPromise.then((ok) => {
+            if (ok === null) showToast('Rep දත්ත Save විය (Local Mode - Cloud එකට ගියේ නැහැ).');
+            else if (ok) showToast('✅ ' + formatDotDate(savedDate) + ' දිනට Save වී Cloud එකට Sync විය!');
+            else showToast('❌ Cloud එකට Sync වුණේ නැහැ! [' + lastSupabaseError + ']');
+          });
         });
 
         // ASM Header & Fillable Block Inputs
