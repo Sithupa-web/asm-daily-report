@@ -411,6 +411,36 @@
             </button>
           </div>
         </form>
+
+        <!-- Rep-side Cloud Sync settings (Supabase URL & key) -->
+        <details id="rep-cloud-settings" class="mt-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-3.5 sm:p-4">
+          <summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
+            <span>☁️ Cloud Sync Settings (Supabase URL &amp; Key)</span>
+            <span id="rep-sync-status-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0">Local Mode</span>
+          </summary>
+          <div class="mt-3.5 space-y-3">
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              Phone එකේ data Cloud එකට යැවීමට Supabase Project URL සහ anon / publishable Key එක ඇතුළත් කර Connect කරන්න.
+            </p>
+            <div>
+              <label for="rep-supabase-url-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Supabase Project URL</label>
+              <input id="rep-supabase-url-input" type="url" inputmode="url" autocomplete="off" placeholder="https://xxxx.supabase.co"
+                class="w-full rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-xs text-slate-900 dark:text-white outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label for="rep-supabase-key-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Supabase anon Key</label>
+              <input id="rep-supabase-key-input" type="password" autocomplete="off" placeholder="sb_publishable_... / eyJhbGciOi..."
+                class="w-full rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-xs text-slate-900 dark:text-white outline-none focus:border-emerald-500" />
+              <label class="mt-1.5 inline-flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 cursor-pointer">
+                <input id="rep-supabase-key-show" type="checkbox" /> Key එක පෙන්වන්න
+              </label>
+            </div>
+            <button id="rep-connect-supabase-btn" type="button"
+              class="w-full px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">
+              Connect &amp; Sync Live
+            </button>
+          </div>
+        </details>
       </section>
 
       <!-- AREA MANAGER VIEW PANEL (Visible in Area Manager View) -->
@@ -1043,6 +1073,11 @@
         supabaseKeyInput: document.getElementById('supabase-key-input'),
         connectSupabaseBtn: document.getElementById('connect-supabase-btn'),
         liveSyncStatusBadge: document.getElementById('live-sync-status-badge'),
+        repSyncStatusBadge: document.getElementById('rep-sync-status-badge'),
+        repSupabaseUrlInput: document.getElementById('rep-supabase-url-input'),
+        repSupabaseKeyInput: document.getElementById('rep-supabase-key-input'),
+        repSupabaseKeyShow: document.getElementById('rep-supabase-key-show'),
+        repConnectSupabaseBtn: document.getElementById('rep-connect-supabase-btn'),
         addRepRowBtn: document.getElementById('add-rep-row-btn'),
         resetSampleBtn: document.getElementById('reset-sample-btn'),
         asmTitleInput: document.getElementById('asm-title-input'),
@@ -1196,17 +1231,29 @@
       }
 
       function updateSyncBadge() {
-        if (state.supabase.connected && state.supabase.url && state.supabase.anonKey) {
-          dom.liveSyncStatusBadge.textContent = 'Supabase Live';
-          dom.liveSyncStatusBadge.className =
-            'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0';
-          dom.workspaceSubtitle.textContent = 'දෛනික වාර්තා පද්ධතිය · Auto Cloud Sync Active';
-        } else {
-          dom.liveSyncStatusBadge.textContent = 'Local Mode';
-          dom.liveSyncStatusBadge.className =
-            'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0';
-          dom.workspaceSubtitle.textContent = 'දෛනික වාර්තා පද්ධතිය · Browser Local Storage';
-        }
+        const live = state.supabase.connected && state.supabase.url && state.supabase.anonKey;
+        const liveCls = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0';
+        const localCls = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0';
+        [dom.liveSyncStatusBadge, dom.repSyncStatusBadge].forEach((el) => {
+          if (!el) return;
+          el.textContent = live ? 'Supabase Live' : 'Local Mode';
+          el.className = live ? liveCls : localCls;
+        });
+        dom.workspaceSubtitle.textContent = live
+          ? 'දෛනික වාර්තා පද්ධතිය · Auto Cloud Sync Active'
+          : 'දෛනික වාර්තා පද්ධතිය · Browser Local Storage';
+      }
+
+      // Keep the Supabase inputs (ASM + Rep) in step with saved config, without clobbering what a user is typing
+      function fillSupabaseInputs() {
+        [
+          [dom.supabaseUrlInput, state.supabase.url],
+          [dom.supabaseKeyInput, state.supabase.anonKey],
+          [dom.repSupabaseUrlInput, state.supabase.url],
+          [dom.repSupabaseKeyInput, state.supabase.anonKey],
+        ].forEach(([el, val]) => {
+          if (el && document.activeElement !== el) el.value = val;
+        });
       }
 
       function normalizeRow(r, idx) {
@@ -1587,8 +1634,7 @@
       function renderAsmEditorInputs() {
         dom.newRepPasscodeInput.value = state.passcodes.rep;
         dom.newAsmPasscodeInput.value = state.passcodes.asm;
-        dom.supabaseUrlInput.value = state.supabase.url;
-        dom.supabaseKeyInput.value = state.supabase.anonKey;
+        fillSupabaseInputs();
 
         dom.asmTitleInput.value = state.report.title;
         dom.asmAreaInput.value = state.report.area;
@@ -2155,10 +2201,10 @@
           showToast('Passcodes සාර්ථකව යාවත්කාලීන කරන ලදී!');
         });
 
-        // Supabase Live Sync Connect
-        dom.connectSupabaseBtn.addEventListener('click', () => {
-          const url = String(dom.supabaseUrlInput.value || '').trim();
-          const key = String(dom.supabaseKeyInput.value || '').trim();
+        // Supabase Live Sync Connect (shared by Area Manager panel and Rep panel)
+        function connectSupabase(urlRaw, keyRaw) {
+          const url = String(urlRaw || '').trim();
+          const key = String(keyRaw || '').trim();
           if (!url || !key) {
             state.supabase.url = '';
             state.supabase.anonKey = '';
@@ -2174,6 +2220,7 @@
           state.supabase.connected = true;
           saveSupabaseConfig();
           updateSyncBadge();
+          fillSupabaseInputs();
           startAutoSyncLoop();
           // Pull first so connecting from a new device never overwrites existing cloud data with an empty report
           pullReportFromSupabase(state.selectedDate).then(async (remote) => {
@@ -2188,6 +2235,16 @@
             const ok = await pushReportToSupabase(state.selectedDate, state.report);
             showToast(ok ? 'Supabase Live Sync සම්බන්ධ විය!' : 'Supabase URL/Key පරීක්ෂා කරන්න; Local Mode active. [' + lastSupabaseError + ']');
           });
+        }
+
+        dom.connectSupabaseBtn.addEventListener('click', () => {
+          connectSupabase(dom.supabaseUrlInput.value, dom.supabaseKeyInput.value);
+        });
+        dom.repConnectSupabaseBtn.addEventListener('click', () => {
+          connectSupabase(dom.repSupabaseUrlInput.value, dom.repSupabaseKeyInput.value);
+        });
+        dom.repSupabaseKeyShow.addEventListener('change', (e) => {
+          dom.repSupabaseKeyInput.type = e.target.checked ? 'text' : 'password';
         });
 
         // Rep numeric fields default to 0; select the 0 on focus so typing replaces it
@@ -2418,6 +2475,7 @@
 
         loadPasscodes();
         loadSupabaseConfig();
+        fillSupabaseInputs();
         state.report = loadLocalReportForDate(state.selectedDate);
         bindEvents();
         syncRepLeaveUi();
