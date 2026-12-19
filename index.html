@@ -788,8 +788,32 @@
               </button>
             </div>
 
+            <div class="flex flex-col sm:flex-row gap-3">
+              <button
+                id="copy-png-btn"
+                type="button"
+                class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-white text-sm font-bold shadow-md shadow-sky-600/20 cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                </svg>
+                <span>Copy PNG (පින්තූරය Copy කරන්න)</span>
+              </button>
+
+              <button
+                id="copy-text-btn"
+                type="button"
+                class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-700 hover:bg-slate-600 active:scale-[0.99] text-white text-sm font-bold shadow-md cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h8M8 11h8M8 15h5M5 4h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1z"></path>
+                </svg>
+                <span>Copy Text (සාරාංශය)</span>
+              </button>
+            </div>
+
             <p class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-950/60 p-3 rounded-xl border border-slate-200/70 dark:border-slate-800">
-              <strong>WhatsApp සටහන:</strong> "Send to WhatsApp" එබූ විට A4 PNG පින්තූරය Download වී WhatsApp විවෘත වේ. එහිදී ඔබේ WhatsApp Group එක තෝරා Download වූ PNG පින්තූරය Attach කර යවන්න.
+              <strong>WhatsApp සටහන:</strong> <strong>Copy PNG</strong> එබූ විට A4 පින්තූරය Copy වේ. WhatsApp chat එකේ (message කොටුවේ) <strong>Paste</strong> කර යවන්න (Laptop: Ctrl+V · Phone: කොටුව long-press → Paste). Copy වීම Browser එකෙන් support නොකළොත් පින්තූරය විවෘත වේ, එය <strong>long-press → Copy / Share</strong> කරන්න.
             </p>
           </div>
         </div>
@@ -2100,13 +2124,20 @@
         }
       }
 
-      function sendReportToWhatsApp() {
-        downloadA4Png();
+      function dataUrlToBlob(dataUrl) {
+        const parts = dataUrl.split(',');
+        const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/png';
+        const bin = atob(parts[1]);
+        const arr = new Uint8Array(bin.length);
+        for (let k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
+        return new Blob([arr], { type: mime });
+      }
+
+      function buildWhatsAppCaption(extraLine) {
         const stats = computeTotalsAndAnalysis(state.report.rows);
         const dotDate = formatDotDate(state.selectedDate);
         const s = state.report.asmSummary;
-
-        const caption = [
+        return [
           `*${state.report.title || dotDate + ' ASM REPORT'}*`,
           `Date: ${dotDate} | Area: ${s.asm || state.report.area || '-'}`,
           `• TOTAL SALES: ${formatNum(stats.totalSales)} (INGCO: ${formatNum(stats.ingcoSales)} | WADFOW: ${formatNum(stats.wadfowSales)})`,
@@ -2117,13 +2148,151 @@
           `• LEAVE (${stats.leaveCount}): ${stats.leaveListText}`,
           s.rep ? `• Focus REP: ${s.rep}` : '',
           s.newDealer ? `• NEW DEALER: ${s.newDealer}` : '',
-          `_A4 PNG file downloaded — please attach it to your WhatsApp group._`,
+          extraLine || '',
         ]
           .filter(Boolean)
           .join('\n');
+      }
 
-        const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(caption)}`;
-        window.open(waUrl, '_blank', 'noopener,noreferrer');
+      async function sendReportToWhatsApp() {
+        let dataUrl;
+        try {
+          dataUrl = generateA4PngDataUrl();
+        } catch (err) {
+          console.error('PNG export failed:', err);
+          showToast('PNG export කිරීමේදී දෝෂයක් ඇති විය.');
+          return;
+        }
+        const blob = dataUrlToBlob(dataUrl);
+        const safeTitle = (state.report.title || 'ASM_Report').replace(/[^a-zA-Z0-9._-]+/g, '_');
+        const fileName = `${safeTitle}_${state.selectedDate}.png`;
+        const file = new File([blob], fileName, { type: 'image/png' });
+
+        // 1) Phone / modern browsers: native share sheet WITH the PNG attached -> pick WhatsApp
+        try {
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: state.report.title || 'ASM Report',
+              text: buildWhatsAppCaption(''),
+            });
+            showToast('Share sheet එකෙන් WhatsApp තෝරන්න - PNG එක ඇමුණුම්ව ඇත.');
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return; // user closed the share sheet
+          console.warn('Native share failed, using fallback:', err);
+        }
+
+        // 2) Fallback (desktop): download PNG, copy it to clipboard, open WhatsApp with the text
+        const link = document.createElement('a');
+        link.download = fileName;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        let copied = false;
+        try {
+          if (navigator.clipboard && window.ClipboardItem) {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            copied = true;
+          }
+        } catch (err) {
+          console.warn('Clipboard image copy failed:', err);
+        }
+
+        const caption = buildWhatsAppCaption(
+          copied
+            ? '_A4 PNG copied - paste it here (Ctrl+V) before sending._'
+            : '_A4 PNG file downloaded - please attach it to this chat._'
+        );
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(caption)}`, '_blank', 'noopener,noreferrer');
+        showToast(
+          copied
+            ? 'PNG එක Copy විය. WhatsApp chat එකේ Ctrl+V කර paste කරන්න.'
+            : 'PNG එක Download විය. WhatsApp chat එකට attach කරන්න.'
+        );
+      }
+
+      function showImageOverlay(dataUrl, fileName) {
+        const old = document.getElementById('png-overlay');
+        if (old) old.remove();
+        const wrap = document.createElement('div');
+        wrap.id = 'png-overlay';
+        wrap.style.cssText = 'position:fixed;inset:0;z-index:100;background:rgba(2,6,23,.92);overflow:auto;padding:16px;display:flex;flex-direction:column;align-items:center;gap:12px;';
+        const msg = document.createElement('p');
+        msg.style.cssText = 'color:#fff;font:600 13px/1.5 Inter,system-ui,sans-serif;text-align:center;max-width:520px;margin:0;';
+        msg.textContent = 'පින්තූරය long-press කර (Phone) හෝ right-click කර (Laptop) "Copy image" / "Share" තෝරන්න.';
+        const img = document.createElement('img');
+        img.src = dataUrl;
+        img.alt = 'ASM Report A4 PNG';
+        img.style.cssText = 'max-width:100%;width:520px;height:auto;background:#fff;border-radius:8px;';
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;gap:10px;';
+        const dl = document.createElement('a');
+        dl.href = dataUrl;
+        dl.download = fileName || 'ASM_Report.png';
+        dl.textContent = 'Download';
+        dl.style.cssText = 'background:#4f46e5;color:#fff;padding:10px 18px;border-radius:12px;font:700 13px Inter,system-ui,sans-serif;text-decoration:none;';
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.textContent = 'Close';
+        close.style.cssText = 'background:#e2e8f0;color:#0f172a;padding:10px 18px;border-radius:12px;font:700 13px Inter,system-ui,sans-serif;border:0;cursor:pointer;';
+        close.addEventListener('click', () => wrap.remove());
+        row.appendChild(dl);
+        row.appendChild(close);
+        wrap.appendChild(msg);
+        wrap.appendChild(img);
+        wrap.appendChild(row);
+        document.body.appendChild(wrap);
+      }
+
+      async function copyReportPng() {
+        let dataUrl;
+        try {
+          dataUrl = generateA4PngDataUrl();
+        } catch (err) {
+          console.error('PNG export failed:', err);
+          showToast('PNG export කිරීමේදී දෝෂයක් ඇති විය.');
+          return;
+        }
+        const blob = dataUrlToBlob(dataUrl);
+        try {
+          if (navigator.clipboard && window.ClipboardItem) {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            showToast('✅ PNG පින්තූරය Copy විය! WhatsApp chat එකේ Paste කරන්න.');
+            return;
+          }
+        } catch (err) {
+          console.warn('Clipboard image copy failed:', err);
+        }
+        const safeTitle = (state.report.title || 'ASM_Report').replace(/[^a-zA-Z0-9._-]+/g, '_');
+        showImageOverlay(dataUrl, `${safeTitle}_${state.selectedDate}.png`);
+        showToast('Auto-copy කළ නොහැක. පින්තූරය long-press කර Copy / Share කරන්න.');
+      }
+
+      async function copyReportText() {
+        const text = buildWhatsAppCaption('');
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            showToast('✅ සාරාංශ Text එක Copy විය! WhatsApp එකේ Paste කරන්න.');
+            return;
+          }
+        } catch (err) {
+          console.warn('Clipboard text copy failed:', err);
+        }
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        showToast(ok ? '✅ සාරාංශ Text එක Copy විය!' : 'Text Copy කළ නොහැකි විය.');
       }
 
       function bindEvents() {
@@ -2465,6 +2634,8 @@
 
         dom.downloadPngBtn.addEventListener('click', downloadA4Png);
         dom.sendWhatsappBtn.addEventListener('click', sendReportToWhatsApp);
+        document.getElementById('copy-png-btn').addEventListener('click', copyReportPng);
+        document.getElementById('copy-text-btn').addEventListener('click', copyReportText);
       }
 
       function init() {
