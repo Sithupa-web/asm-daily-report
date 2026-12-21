@@ -1915,7 +1915,7 @@
             state.report.rows
               .map(
                 (r) =>
-                  `<option value="${escapeHtml(r.id)}">${escapeHtml(r.rep)} (${escapeHtml((r.tags || [r.brand]).join(', '))})</option>`
+                  `<option value="${escapeHtml(r.id)}">${escapeHtml(r.rep)}</option>`
               )
               .join('');
         }
