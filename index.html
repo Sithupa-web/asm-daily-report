@@ -36,10 +36,10 @@
       max-width: 100vw;
     }
 
-    /* A4 Report Sheet exact proportions (Portrait A4 ratio 210mm : 297mm = 1 : 1.4142) */
     .a4-sheet {
       width: 794px;
-      min-height: 1123px;
+      height: auto;
+      min-height: 0;
       background: #ffffff;
       color: #0f172a;
       box-sizing: border-box;
@@ -62,6 +62,23 @@
       word-break: break-word;
     }
 
+    .rep-excel-table {
+      width: 100%;
+      max-width: 520px;
+      border-collapse: collapse;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    .rep-excel-table th,
+    .rep-excel-table td {
+      border: 2px solid #0f172a;
+      padding: 7px 12px;
+      font-size: 14px;
+      line-height: 1.3;
+    }
+
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -77,7 +94,7 @@
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased overflow-x-hidden">
 
-  <!-- Non-blocking Toast Banner (replaces alert/confirm) -->
+  <!-- Non-blocking Toast Banner -->
   <div id="toast-banner" class="fixed top-3 right-3 left-3 sm:left-auto sm:top-4 sm:right-4 z-50 hidden items-center gap-2.5 max-w-md px-4 py-3 rounded-2xl bg-indigo-600 text-white shadow-xl shadow-indigo-950/30 text-xs sm:text-sm">
     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
@@ -90,13 +107,13 @@
     </button>
   </div>
 
-  <!-- 1. PASSCODE GATE SCREEN (Separate Rep Passcode & Area Manager Passcode) -->
+  <!-- 1. PASSCODE GATE SCREEN -->
   <section id="role-selection-screen" class="min-h-screen flex items-center justify-center px-3.5 sm:px-4 py-6 sm:py-10">
     <div class="w-full max-w-2xl rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl p-5 sm:p-9">
       <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 sm:pb-6 border-b border-slate-200 dark:border-slate-800">
         <div>
           <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
-            Private Team Access · INGCO &amp; WADFOW
+            Private Team Access · INGCO, BEKER, TOTAL, WADFOW &amp; DECAL
           </span>
           <h1 class="mt-2.5 text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-snug">
             Passcode ඇතුළත් කර පිවිසෙන්න
@@ -144,13 +161,12 @@
           <span>Unlock &amp; Enter System</span>
         </button>
       </form>
-
     </div>
   </section>
 
   <!-- 2. MAIN WORKSPACE APPLICATION -->
   <div id="workspace-app" class="hidden min-h-screen overflow-x-hidden">
-    <!-- Top Bar (Mobile-friendly compact layout) -->
+    <!-- Top Bar -->
     <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
       <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
         <div class="flex items-center justify-between md:justify-start gap-2.5 min-w-0">
@@ -160,15 +176,14 @@
             </span>
             <div class="min-w-0">
               <h1 id="workspace-title-banner" class="text-sm sm:text-lg font-bold text-slate-900 dark:text-white leading-tight truncate">
-                17.12.2026 ASM PRIYANTHA
+                ASM DAILY REPORT
               </h1>
               <p id="workspace-subtitle" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
-                දෛනික වාර්තා පද්ධතිය · Local / Live Sync
+                දෛනික වාර්තා පද්ධතිය · Auto Cloud Sync (5s)
               </p>
             </div>
           </div>
 
-          <!-- Mobile quick theme toggle -->
           <button
             id="app-theme-toggle-mobile"
             type="button"
@@ -186,7 +201,7 @@
         </div>
 
         <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2.5">
-          <!-- Calendar Date Picker -->
+          <!-- Calendar Date Picker (Auto today, changeable) -->
           <div class="col-span-3 sm:col-span-auto flex items-center justify-between sm:justify-start gap-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5">
             <label for="report-date-picker" class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">
               දිනය (Date):
@@ -198,7 +213,6 @@
             />
           </div>
 
-          <!-- Refresh Live Data Button -->
           <button
             id="refresh-live-btn"
             type="button"
@@ -207,7 +221,6 @@
             Sync / Refresh
           </button>
 
-          <!-- Lock / Log Out Button -->
           <button
             id="switch-role-btn"
             type="button"
@@ -216,18 +229,17 @@
             Lock
           </button>
 
-          <!-- Desktop Theme Toggle -->
           <button
             id="app-theme-toggle"
             type="button"
             aria-label="Toggle light and dark theme"
             class="hidden md:inline-flex p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
           >
-            <svg id="icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="4"></circle>
               <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
             </svg>
-            <svg id="icon-moon" class="w-4 h-4 block dark:hidden text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 block dark:hidden text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
             </svg>
           </button>
@@ -237,213 +249,285 @@
 
     <main class="max-w-7xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-5 sm:space-y-6">
 
-      <!-- REP VIEW PANEL (Visible in Rep View) -->
-      <section id="rep-view-panel" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-slate-200 dark:border-slate-800">
-          <div>
-            <h2 class="text-base sm:text-xl font-bold text-slate-900 dark:text-white">
-              Rep Day-End Entry · Rep දෛනික දත්ත ඇතුළත් කිරීම
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
-              ඔබේ Rep නම (හෝ අලුත් Rep නමක්) තෝරා <strong>INGCO</strong> හෝ <strong>WADFOW</strong> බව සඳහන් කරන්න. අද <strong>LEAVE</strong> නම් Leave සලකුණු කරන්න, නැතහොත් දත්ත ඇතුළත් කරන්න.
-            </p>
+      <!-- REP VIEW PANEL -->
+      <section id="rep-view-panel" class="hidden space-y-5">
+
+        <!-- Rep Multi-Brand Entry Form -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-slate-200 dark:border-slate-800">
+            <div>
+              <h2 class="text-base sm:text-xl font-bold text-slate-900 dark:text-white">
+                Rep Day-End Entry · දෛනික දත්ත ඇතුළත් කිරීම
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+                ඔබේ නම ඇතුළත් කර/තෝරා, කරන Brands (<strong>INGCO, BEKER, TOTAL, WADFOW, DECAL</strong>) tag කරන්න (phone එකේ auto save වේ). <strong>DECAL</strong> = තද තැඹිලි/රතු පැහැය, <strong>BEKER</strong> = නිල් පැහැය, <strong>TOTAL</strong> = කොළ පැහැය, සහ <strong>INGCO</strong> නොකරන විට date row එක <strong>Light Blue</strong> වේ.
+              </p>
+            </div>
+            <span id="rep-selected-date-pill" class="self-start sm:self-center px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-700 dark:text-sky-300 shrink-0">
+              20/12/2026
+            </span>
           </div>
-          <span id="rep-selected-date-pill" class="self-start sm:self-center px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-700 dark:text-sky-300 shrink-0">
-            17.12.2026
-          </span>
+
+          <form id="rep-entry-form" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+              <div class="sm:col-span-2">
+                <label for="rep-name-select" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                  REP නම තෝරන්න (ASM එක් කළ Reps පමණි)
+                </label>
+                <select
+                  id="rep-name-select"
+                  class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500"
+                ></select>
+              </div>
+
+              <div class="flex flex-col justify-end">
+                <label class="inline-flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-700 dark:text-rose-300 text-xs sm:text-sm font-bold cursor-pointer select-none">
+                  <input
+                    id="rep-leave-checkbox"
+                    type="checkbox"
+                    class="w-4 h-4 rounded accent-rose-600 cursor-pointer"
+                  />
+                  <span>අද LEAVE (නිවාඩු)</span>
+                </label>
+              </div>
+            </div>
+
+            <div id="rep-leave-note-wrapper" class="hidden">
+              <label for="rep-leave-note-input" class="block text-xs font-semibold text-rose-600 dark:text-rose-400 mb-1.5">
+                LEAVE හේතුව / සටහන (Optional)
+              </label>
+              <input
+                id="rep-leave-note-input"
+                type="text"
+                placeholder="උදා: Medical leave, Personal leave..."
+                class="w-full rounded-xl bg-rose-50/60 dark:bg-rose-950/20 border border-rose-300 dark:border-rose-800 px-3 py-2.5 text-sm text-slate-900 dark:text-white outline-none focus:border-rose-500"
+              />
+            </div>
+
+            <!-- Active Non-Leave Inputs -->
+            <div id="rep-numeric-fields" class="space-y-4">
+              <!-- Brand Tag Selector (Saved automatically on phone/device) -->
+              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span class="text-xs font-bold text-slate-700 dark:text-slate-300">
+                      Brands Tag කරන්න (Phone එකේ Auto Save වේ · Table rows මේ අනුව වෙනස් වේ):
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <input
+                      id="rep-custom-tag-input"
+                      type="text"
+                      placeholder="Custom brand tag..."
+                      class="rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2.5 py-1 text-xs text-slate-900 dark:text-white outline-none"
+                    />
+                    <button
+                      id="rep-add-custom-tag-btn"
+                      type="button"
+                      class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer"
+                    >
+                      + Tag
+                    </button>
+                  </div>
+                </div>
+                <div id="rep-brand-tags-container" class="flex flex-wrap gap-2"></div>
+              </div>
+
+              <!-- Per-Brand Sales & Collection Inputs -->
+              <div class="rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                <div class="bg-slate-100 dark:bg-slate-800/80 px-3.5 py-2 flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800 dark:text-slate-200">
+                    Tagged Brand Breakdown (Sales &amp; Collection)
+                  </span>
+                  <span id="rep-tagged-totals-pill" class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 tabular-nums">
+                    Sales: 0 · Collection: 0
+                  </span>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                      <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 bg-slate-50/70 dark:bg-slate-900/60">
+                        <th class="py-2 px-3 font-bold">BRAND / TAG</th>
+                        <th class="py-2 px-3 font-bold text-right">SALES (Rs.)</th>
+                        <th class="py-2 px-3 font-bold text-right">COLLECTION (Rs.)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="rep-brand-breakdown-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Common Rep Metrics + Visited AREA -->
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4">
+                <div>
+                  <label for="rep-visit-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                    VISIT
+                  </label>
+                  <input
+                    id="rep-visit-input"
+                    type="number"
+                    min="0"
+                    step="1"
+                    placeholder=""
+                    class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500"
+                  />
+                </div>
+
+                <div>
+                  <label for="rep-new-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                    NEW DEALER
+                  </label>
+                  <input
+                    id="rep-new-input"
+                    type="number"
+                    min="0"
+                    step="1"
+                    placeholder=""
+                    class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500"
+                  />
+                </div>
+
+                <div>
+                  <label for="rep-reg-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                    REGITERED DEALER
+                  </label>
+                  <input
+                    id="rep-reg-input"
+                    type="number"
+                    min="0"
+                    step="1"
+                    placeholder=""
+                    class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500"
+                  />
+                </div>
+
+                <div>
+                  <label for="rep-km-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                    KM
+                  </label>
+                  <input
+                    id="rep-km-input"
+                    type="number"
+                    min="0"
+                    step="1"
+                    placeholder=""
+                    class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500"
+                  />
+                </div>
+
+                <div class="col-span-2 sm:col-span-1">
+                  <label for="rep-area-input" class="block text-xs font-semibold text-emerald-700 dark:text-emerald-300 mb-1.5">
+                    AREA (අද Visit කළ Area)
+                  </label>
+                  <input
+                    id="rep-area-input"
+                    type="text"
+                    placeholder="අද Visit Area..."
+                    class="w-full rounded-xl bg-emerald-50/50 dark:bg-slate-950 border border-emerald-400/70 dark:border-emerald-700 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-emerald-500"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+              <button
+                type="submit"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-white text-sm font-bold shadow-md shadow-sky-600/20 cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                </svg>
+                <span>වාර්තාව Save කරන්න (Save &amp; Sync to ASM)</span>
+              </button>
+            </div>
+          </form>
         </div>
 
-        <form id="rep-entry-form" class="mt-4 sm:mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-          <!-- Rep Selector + New Rep Name -->
-          <div class="sm:col-span-2">
-            <label for="rep-name-select" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-              REP නම තෝරන්න (හෝ අලුත් Rep නමක් ඇතුළත් කරන්න)
-            </label>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <select
-                id="rep-name-select"
-                class="flex-1 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500"
-              ></select>
-              <input
-                id="rep-custom-name"
-                type="text"
-                placeholder="අලුත් Rep නම (Optional)"
-                class="sm:w-48 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm text-slate-900 dark:text-white outline-none focus:border-sky-500"
-              />
+        <!-- Rep Styled Table Preview & Copy Controls -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Visual Excel-style Table Preview -->
+          <div class="lg:col-span-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                Rep Table Preview · Rep වාර්තා වගුව
+              </h3>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  id="copy-rep-png-btn"
+                  type="button"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                  </svg>
+                  <span>Copy Photo (PNG)</span>
+                </button>
+                <button
+                  id="download-rep-png-btn"
+                  type="button"
+                  class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-900 dark:text-white text-xs font-bold cursor-pointer"
+                >
+                  <span>Save PNG</span>
+                </button>
+                <button
+                  id="copy-rep-table-btn"
+                  type="button"
+                  class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold cursor-pointer"
+                >
+                  <span>Copy Table</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto flex justify-center bg-slate-100 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+              <table id="rep-excel-preview-table" class="rep-excel-table">
+                <colgroup>
+                  <col style="width: 50%;" />
+                  <col style="width: 50%;" />
+                </colgroup>
+                <tbody id="rep-excel-tbody">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
             </div>
           </div>
 
-          <!-- Brand Line: INGCO or WADFOW -->
-          <div>
-            <label for="rep-brand-select" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-              Brand Line (INGCO / WADFOW)
-            </label>
-            <select
-              id="rep-brand-select"
-              class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-sky-500"
-            >
-              <option value="INGCO">INGCO</option>
-              <option value="WADFOW">WADFOW</option>
-            </select>
+          <!-- Rep Copyable Text Report -->
+          <div class="lg:col-span-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                Copyable Text Report (WhatsApp)
+              </h3>
+              <div class="flex items-center gap-2">
+                <select
+                  id="rep-report-format-select"
+                  class="rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 text-xs font-bold text-slate-900 dark:text-white outline-none"
+                >
+                  <option value="detailed">Format 1: Table Layout</option>
+                  <option value="compact">Format 2: Compact Summary</option>
+                </select>
+                <button
+                  id="copy-rep-report-btn"
+                  type="button"
+                  class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer"
+                >
+                  Copy Text
+                </button>
+              </div>
+            </div>
+
+            <textarea
+              id="rep-generated-report-text"
+              rows="14"
+              readonly
+              class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 p-3 text-xs sm:text-sm font-mono text-slate-800 dark:text-slate-200 outline-none"
+            ></textarea>
           </div>
+        </div>
 
-          <!-- Leave Toggle -->
-          <div class="flex flex-col justify-end">
-            <label class="inline-flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-700 dark:text-rose-300 text-xs sm:text-sm font-bold cursor-pointer select-none">
-              <input
-                id="rep-leave-checkbox"
-                type="checkbox"
-                class="w-4 h-4 rounded accent-rose-600 cursor-pointer"
-              />
-              <span>අද LEAVE (නිවාඩු දිනයකි)</span>
-            </label>
-          </div>
-
-          <!-- Leave Note -->
-          <div id="rep-leave-note-wrapper" class="sm:col-span-2 lg:col-span-4 hidden">
-            <label for="rep-leave-note-input" class="block text-xs font-semibold text-rose-600 dark:text-rose-400 mb-1.5">
-              LEAVE හේතුව / සටහන (Optional Leave Note)
-            </label>
-            <input
-              id="rep-leave-note-input"
-              type="text"
-              placeholder="උදා: Medical leave, Personal leave, Half day..."
-              class="w-full rounded-xl bg-rose-50/60 dark:bg-rose-950/20 border border-rose-300 dark:border-rose-800 px-3 py-2.5 text-sm text-slate-900 dark:text-white outline-none focus:border-rose-500"
-            />
-          </div>
-
-          <!-- Numeric Fields -->
-          <div id="rep-numeric-fields" class="sm:col-span-2 lg:col-span-4 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
-            <div>
-              <label for="rep-sales-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                SALES (Rs.)
-              </label>
-              <input
-                id="rep-sales-input"
-                type="number"
-                min="0"
-                step="1"
-                value="0" inputmode="numeric" placeholder="0"
-                class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500"
-              />
-            </div>
-
-            <div>
-              <label for="rep-collection-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                COLLECTION (Rs.)
-              </label>
-              <input
-                id="rep-collection-input"
-                type="number"
-                min="0"
-                step="1"
-                value="0" inputmode="numeric" placeholder="0"
-                class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500"
-              />
-            </div>
-
-            <div>
-              <label for="rep-visit-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                VISIT (ගණන)
-              </label>
-              <input
-                id="rep-visit-input"
-                type="number"
-                min="0"
-                step="1"
-                value="0" inputmode="numeric" placeholder="0"
-                class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500"
-              />
-            </div>
-
-            <div>
-              <label for="rep-new-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                NEW (New Dealers)
-              </label>
-              <input
-                id="rep-new-input"
-                type="number"
-                min="0"
-                step="1"
-                value="0" inputmode="numeric" placeholder="0"
-                class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500"
-              />
-            </div>
-
-            <div>
-              <label for="rep-reg-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                Reg. (Registrations)
-              </label>
-              <input
-                id="rep-reg-input"
-                type="number"
-                min="0"
-                step="1"
-                value="0" inputmode="numeric" placeholder="0"
-                class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500"
-              />
-            </div>
-
-            <div>
-              <label for="rep-km-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                KM (දුර ප්‍රමාණය)
-              </label>
-              <input
-                id="rep-km-input"
-                type="number"
-                min="0"
-                step="1"
-                value="0" inputmode="numeric" placeholder="0"
-                class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500"
-              />
-            </div>
-          </div>
-
-          <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center justify-end gap-3 pt-2">
-            <button
-              type="submit"
-              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-white text-sm font-bold shadow-md shadow-sky-600/20 cursor-pointer"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
-              </svg>
-              <span>වාර්තාව Save කරන්න (Save Rep Data)</span>
-            </button>
-          </div>
-        </form>
-
-        <!-- Rep-side Cloud Sync settings (Supabase URL & key) -->
-        <details id="rep-cloud-settings" class="mt-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-3.5 sm:p-4">
-          <summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">
-            <span>☁️ Cloud Sync Settings (Supabase URL &amp; Key)</span>
-            <span id="rep-sync-status-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0">Local Mode</span>
-          </summary>
-          <div class="mt-3.5 space-y-3">
-            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              Phone එකේ data Cloud එකට යැවීමට Supabase Project URL සහ anon / publishable Key එක ඇතුළත් කර Connect කරන්න.
-            </p>
-            <div>
-              <label for="rep-supabase-url-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Supabase Project URL</label>
-              <input id="rep-supabase-url-input" type="url" inputmode="url" autocomplete="off" placeholder="https://xxxx.supabase.co"
-                class="w-full rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-xs text-slate-900 dark:text-white outline-none focus:border-emerald-500" />
-            </div>
-            <div>
-              <label for="rep-supabase-key-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Supabase anon Key</label>
-              <input id="rep-supabase-key-input" type="password" autocomplete="off" placeholder="sb_publishable_... / eyJhbGciOi..."
-                class="w-full rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-xs text-slate-900 dark:text-white outline-none focus:border-emerald-500" />
-              <label class="mt-1.5 inline-flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 cursor-pointer">
-                <input id="rep-supabase-key-show" type="checkbox" /> Key එක පෙන්වන්න
-              </label>
-            </div>
-            <button id="rep-connect-supabase-btn" type="button"
-              class="w-full px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">
-              Connect &amp; Sync Live
-            </button>
-          </div>
-        </details>
       </section>
 
-      <!-- AREA MANAGER VIEW PANEL (Visible in Area Manager View) -->
+      <!-- AREA MANAGER VIEW PANEL -->
       <section id="asm-view-panel" class="space-y-5 sm:space-y-6">
 
         <!-- Analysis KPI Cards -->
@@ -485,36 +569,8 @@
           </div>
         </div>
 
-        <!-- Brand & Leave Breakdown Strip -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-3.5">
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <span class="text-xs font-bold text-amber-600 dark:text-amber-400">INGCO Line</span>
-              <p id="analysis-ingco-summary" class="text-xs text-slate-600 dark:text-slate-300 mt-0.5 truncate">Reps: 0 · Sales: 0</p>
-            </div>
-            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 shrink-0">INGCO</span>
-          </div>
-
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <span class="text-xs font-bold text-sky-600 dark:text-sky-400">WADFOW Line</span>
-              <p id="analysis-wadfow-summary" class="text-xs text-slate-600 dark:text-slate-300 mt-0.5 truncate">Reps: 0 · Sales: 0</p>
-            </div>
-            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300 shrink-0">WADFOW</span>
-          </div>
-
-          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <span class="text-xs font-bold text-rose-600 dark:text-rose-400">On LEAVE Today</span>
-              <p id="analysis-leave-summary" class="text-xs text-slate-600 dark:text-slate-300 mt-0.5 truncate">None</p>
-            </div>
-            <span id="analysis-leave-count-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300 shrink-0">0 Leave</span>
-          </div>
-        </div>
-
         <!-- ASM Passcode Changer & Live Supabase Sync Settings -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
-          <!-- Area Manager Passcode Changer -->
           <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3.5">
             <div class="flex items-start justify-between gap-2">
               <div>
@@ -522,7 +578,7 @@
                   Passcode Settings · Passcode මාරු කිරීම
                 </h2>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  ඕනෑම වේලාවක Rep Passcode හෝ Area Manager Passcode (හෝ දෙකම) වෙනස් කරන්න.
+                  Rep Passcode සහ Area Manager Passcode වෙනස් කරන්න.
                 </p>
               </div>
               <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 shrink-0">ASM Only</span>
@@ -562,7 +618,6 @@
             </form>
           </div>
 
-          <!-- Supabase Live Sync Config -->
           <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3.5">
             <div class="flex items-start justify-between gap-2">
               <div>
@@ -570,7 +625,7 @@
                   Live Cloud Sync (Supabase)
                 </h2>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Phone සහ Laptop අතර Rep data automatically live sync වීමට Supabase URL &amp; anon key සකසන්න.
+                  Auto-sync refresh rate: <strong>5 seconds</strong>
                 </p>
               </div>
               <span id="live-sync-status-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0">
@@ -601,10 +656,7 @@
                   class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-emerald-500"
                 />
               </div>
-              <div class="sm:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <span class="text-[11px] text-slate-500 dark:text-slate-400 break-all">
-                  Table: <code class="font-mono">daily_reports(report_date, payload)</code> · Auto-sync: 15s
-                </span>
+              <div class="sm:col-span-2 flex justify-end">
                 <button
                   id="connect-supabase-btn"
                   type="button"
@@ -617,9 +669,8 @@
           </div>
         </div>
 
-        <!-- ASM Settings & Fillable Summary Controls -->
+        <!-- ASM Controls & Fillable Block -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
-          <!-- Header, Rep Management & Row Editor (7 cols) -->
           <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div>
@@ -627,7 +678,7 @@
                   Report Header, Rep Management &amp; Rows
                 </h2>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  අලුත් Repලා Add කරන්න, Edit/Delete කරන්න, INGCO/WADFOW තෝරන්න හෝ LEAVE සලකුණු කරන්න.
+                  මුලින්ම හිස්ව ඇත — "+ Add Rep" මගින් Repලා එක් කරන්න, නැතහොත් Repලා submit කළ විට මෙහි auto පෙන්වයි.
                 </p>
               </div>
               <div class="flex items-center gap-2 shrink-0">
@@ -639,16 +690,15 @@
                   + Add Rep
                 </button>
                 <button
-                  id="reset-sample-btn"
+                  id="clear-all-btn"
                   type="button"
                   class="flex-1 sm:flex-initial px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer"
                 >
-                  Sample Reset
+                  Clear All
                 </button>
               </div>
             </div>
 
-            <!-- ASM Header Title Config -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 sm:p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800">
               <div>
                 <label for="asm-title-input" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
@@ -657,190 +707,197 @@
                 <input
                   id="asm-title-input"
                   type="text"
+                  placeholder="උදා: 20.12.2026 ASM PRIYANTHA"
                   class="w-full rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-indigo-500"
                 />
               </div>
               <div>
                 <label for="asm-area-input" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
-                  ASM Area (ප්‍රදේශය)
+                  ASM Visited Area (ප්‍රදේශය)
                 </label>
                 <input
                   id="asm-area-input"
                   type="text"
-                  class="w-full rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-semibold text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+                  placeholder="ප්‍රදේශය ඇතුළත් කරන්න..."
+                  class="w-full rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-indigo-500"
                 />
               </div>
             </div>
 
-            <!-- Interactive Editable Rows List -->
-            <div id="asm-rows-editor" class="space-y-2.5 max-h-[480px] overflow-y-auto pr-0.5 sm:pr-1">
-              <!-- Populated dynamically -->
-            </div>
+            <div id="asm-rows-editor" class="space-y-2.5 max-h-[480px] overflow-y-auto pr-0.5 sm:pr-1"></div>
           </div>
 
-          <!-- Area Manager Fillable Lower Summary Block (5 cols) -->
           <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4">
             <div>
               <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 Area Manager Fillable Block · ASM පුරවන විස්තර
               </h2>
               <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Table එකේ පහළ grey කොටසේ Area Manager විසින් පුරවන විස්තර මෙහි ඇතුළත් කරන්න.
+                Table එකේ පහළ grey කොටසේ විස්තර මෙහි ඇතුළත් කරන්න.
               </p>
             </div>
 
             <div class="space-y-3">
               <div>
                 <label for="asm-field-asm" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  ASM (Area / Leave &amp; Notes)
+                  ASM AREA (Visited Area)
                 </label>
                 <input
                   id="asm-field-asm"
                   type="text"
-                  placeholder="Ambanpola area"
+                  placeholder=""
                   class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-indigo-500"
                 />
               </div>
 
               <div>
                 <label for="asm-field-rep" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  REP (Focus / Selected Rep)
+                  REP
                 </label>
                 <input
                   id="asm-field-rep"
                   type="text"
-                  placeholder="Pasan"
+                  placeholder=""
                   class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-indigo-500"
                 />
               </div>
 
               <div>
                 <label for="asm-field-sales" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  SALES (ASM Remark / Target Note)
+                  SALES
                 </label>
                 <input
                   id="asm-field-sales"
                   type="text"
-                  placeholder="Sales remark / target status..."
+                  placeholder=""
                   class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-indigo-500"
                 />
               </div>
 
               <div>
                 <label for="asm-field-collection" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  COLLECTION (ASM Collection Note)
+                  COLLECTION
                 </label>
                 <input
                   id="asm-field-collection"
                   type="text"
-                  placeholder="Collection status / cheque / cash note..."
+                  placeholder=""
                   class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-indigo-500"
                 />
               </div>
 
               <div>
                 <label for="asm-field-visit" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  VISIT (Focus Visit Count / Note)
+                  VISIT
                 </label>
                 <input
                   id="asm-field-visit"
                   type="text"
-                  placeholder="5"
+                  placeholder=""
                   class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-indigo-500"
                 />
               </div>
 
               <div>
                 <label for="asm-field-new-dealer" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  NEW DEALER (ASM New Dealer Details)
+                  NEW DEALER
                 </label>
                 <input
                   id="asm-field-new-dealer"
                   type="text"
-                  placeholder="New dealer name / shop / remark..."
+                  placeholder=""
+                  class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label for="asm-field-remark" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  REMARK (හිස් නම් Table එකට එක් නොවේ)
+                </label>
+                <input
+                  id="asm-field-remark"
+                  type="text"
+                  placeholder="Remark එකක් ඇතුළත් කරන්න..."
                   class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-indigo-500"
                 />
               </div>
             </div>
 
-            <!-- Export & WhatsApp Actions -->
-            <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row gap-3">
-              <button
-                id="download-png-btn"
-                type="button"
-                class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white text-sm font-bold shadow-md shadow-indigo-600/20 cursor-pointer"
-              >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"></path>
-                </svg>
-                <span>Download PNG (A4)</span>
-              </button>
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <button
+                  id="copy-asm-png-btn"
+                  type="button"
+                  class="inline-flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white text-xs sm:text-sm font-bold shadow-md shadow-indigo-600/20 cursor-pointer"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                  </svg>
+                  <span>Copy PNG</span>
+                </button>
+
+                <button
+                  id="copy-asm-table-btn"
+                  type="button"
+                  class="inline-flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-white text-xs sm:text-sm font-bold shadow-md shadow-sky-600/20 cursor-pointer"
+                >
+                  <span>Copy Table</span>
+                </button>
+
+                <button
+                  id="download-png-btn"
+                  type="button"
+                  class="inline-flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 active:scale-[0.99] text-white text-xs sm:text-sm font-bold shadow-md shadow-violet-600/20 cursor-pointer"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"></path>
+                  </svg>
+                  <span>PNG (A4)</span>
+                </button>
+
+                <button
+                  id="send-whatsapp-btn"
+                  type="button"
+                  class="inline-flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-600/20 cursor-pointer"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                  </svg>
+                  <span>WhatsApp</span>
+                </button>
+              </div>
 
               <button
-                id="send-whatsapp-btn"
+                id="save-asm-report-btn"
                 type="button"
-                class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white text-sm font-bold shadow-md shadow-emerald-600/20 cursor-pointer"
+                class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-slate-950 text-xs sm:text-sm font-extrabold shadow-md shadow-amber-500/20 cursor-pointer"
               >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
                 </svg>
-                <span>Send to WhatsApp</span>
+                <span>Save Report (Database &amp; Local)</span>
               </button>
             </div>
-
-            <div class="flex flex-col sm:flex-row gap-3">
-              <button
-                id="copy-png-btn"
-                type="button"
-                class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-white text-sm font-bold shadow-md shadow-sky-600/20 cursor-pointer"
-              >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
-                </svg>
-                <span>Copy PNG (පින්තූරය Copy කරන්න)</span>
-              </button>
-
-              <button
-                id="copy-text-btn"
-                type="button"
-                class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-700 hover:bg-slate-600 active:scale-[0.99] text-white text-sm font-bold shadow-md cursor-pointer"
-              >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h8M8 11h8M8 15h5M5 4h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1z"></path>
-                </svg>
-                <span>Copy Text (සාරාංශය)</span>
-              </button>
-            </div>
-
-            <p class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-950/60 p-3 rounded-xl border border-slate-200/70 dark:border-slate-800">
-              <strong>WhatsApp සටහන:</strong> <strong>Copy PNG</strong> එබූ විට A4 පින්තූරය Copy වේ. WhatsApp chat එකේ (message කොටුවේ) <strong>Paste</strong> කර යවන්න (Laptop: Ctrl+V · Phone: කොටුව long-press → Paste). Copy වීම Browser එකෙන් support නොකළොත් පින්තූරය විවෘත වේ, එය <strong>long-press → Copy / Share</strong> කරන්න.
-            </p>
           </div>
         </div>
 
-        <!-- A4 PROPORTIONED REPORT PREVIEW (Exact Source of PNG Export) -->
+        <!-- A4 REPORT PREVIEW -->
         <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5 sm:mb-4">
             <div>
               <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 A4 Report Preview · A4 වාර්තා පෙරදසුන (PNG Output)
               </h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                A4 ප්‍රමාණයේ අනුපාතයට (794×1123 px) සකස් කර ඇත — Phone එකේදී තිරස්ව scroll කර පරීක්ෂා කළ හැක.
-              </p>
             </div>
           </div>
 
           <div class="w-full overflow-x-auto pb-3 flex justify-start xl:justify-center bg-slate-200/70 dark:bg-slate-950 p-2.5 sm:p-4 rounded-2xl border border-slate-300/70 dark:border-slate-800">
-            <!-- A4 Sheet Container -->
-            <div id="a4-report-sheet" class="a4-sheet p-7 flex flex-col justify-between shadow-lg shrink-0">
+            <div id="a4-report-sheet" class="a4-sheet p-6 shadow-lg shrink-0">
               <div>
-                <!-- Top Header Banner -->
                 <div class="bg-[#0b5394] text-white text-center font-extrabold text-lg tracking-wide py-2.5 px-4 border-[1.5px] border-[#1e293b]">
-                  <span id="sheet-header-title">17.12.2026 ASM PRIYANTHA</span>
+                  <span id="sheet-header-title">20.12.2026 ASM REPORT</span>
                 </div>
 
-                <!-- Main Data Table -->
                 <table class="a4-table mt-0">
                   <colgroup>
                     <col style="width: 24%;" />
@@ -862,11 +919,8 @@
                       <th class="text-right">KM</th>
                     </tr>
                   </thead>
-                  <tbody id="sheet-rep-tbody">
-                    <!-- Rows rendered dynamically -->
-                  </tbody>
+                  <tbody id="sheet-rep-tbody"></tbody>
                   <tfoot>
-                    <!-- TOTAL Row -->
                     <tr class="bg-[#76b852] text-slate-950 font-extrabold">
                       <td class="text-left">TOTAL</td>
                       <td id="sheet-total-sales" class="text-right tabular-nums">0</td>
@@ -879,7 +933,6 @@
                   </tfoot>
                 </table>
 
-                <!-- Lower Grey ASM Fillable Summary Section -->
                 <table class="a4-table mt-0">
                   <colgroup>
                     <col style="width: 24%;" />
@@ -887,12 +940,12 @@
                   </colgroup>
                   <tbody class="bg-[#d9d9d9] text-slate-950 font-semibold">
                     <tr>
-                      <td class="font-extrabold bg-[#c9c9c9]">ASM</td>
-                      <td id="sheet-asm-val" class="font-bold">Ambanpola area</td>
+                      <td class="font-extrabold bg-[#c9c9c9]">ASM AREA</td>
+                      <td id="sheet-asm-val" class="font-bold">-</td>
                     </tr>
                     <tr>
                       <td class="font-extrabold bg-[#c9c9c9]">REP</td>
-                      <td id="sheet-rep-val" class="font-bold">Pasan</td>
+                      <td id="sheet-rep-val" class="font-bold">-</td>
                     </tr>
                     <tr>
                       <td class="font-extrabold bg-[#c9c9c9]">SALES</td>
@@ -904,36 +957,23 @@
                     </tr>
                     <tr>
                       <td class="font-extrabold bg-[#c9c9c9]">VISIT</td>
-                      <td id="sheet-visit-val" class="font-bold">5</td>
+                      <td id="sheet-visit-val" class="font-bold">-</td>
                     </tr>
                     <tr>
                       <td class="font-extrabold bg-[#c9c9c9]">NEW DEALER</td>
                       <td id="sheet-new-dealer-val">-</td>
                     </tr>
+                    <tr id="sheet-remark-row" class="hidden">
+                      <td class="font-extrabold bg-[#c9c9c9]">REMARK</td>
+                      <td id="sheet-remark-val" class="font-bold">-</td>
+                    </tr>
                   </tbody>
                 </table>
-
-                <!-- Concise Summary Analysis Strip inside A4 Sheet -->
-                <div class="mt-5 p-3.5 rounded-lg bg-slate-50 border border-slate-300 text-xs text-slate-800 grid grid-cols-3 gap-3">
-                  <div>
-                    <span class="font-bold block text-slate-600">TOP REP (SALES)</span>
-                    <span id="sheet-analysis-top-rep" class="font-extrabold text-sm text-slate-950">-</span>
-                  </div>
-                  <div>
-                    <span class="font-bold block text-slate-600">AVG SALES / VISIT</span>
-                    <span id="sheet-analysis-avg-visit" class="font-extrabold text-sm text-slate-950">0</span>
-                  </div>
-                  <div>
-                    <span class="font-bold block text-slate-600">LINES / LEAVE</span>
-                    <span id="sheet-analysis-lines-leave" class="font-extrabold text-sm text-slate-950">-</span>
-                  </div>
-                </div>
               </div>
 
-              <!-- A4 Footer -->
-              <div class="pt-4 border-t border-slate-300 flex items-center justify-between text-[11px] text-slate-500">
-                <span>Daily Field Summary Report · A4 Format</span>
-                <span id="sheet-footer-meta">Generated on 17.12.2026</span>
+              <div class="mt-3 pt-2.5 border-t border-slate-300 flex items-center justify-between text-[11px] text-slate-500">
+                <span>Daily Field Summary Report</span>
+                <span id="sheet-footer-meta">Date: -</span>
               </div>
             </div>
           </div>
@@ -941,125 +981,89 @@
 
       </section>
 
-      <!-- Rep View Table Preview -->
-      <section id="rep-live-table-section" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
-        <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white mb-3">
-          අද දින ඇතුළත් කර ඇති වාර්තා · Today's Submitted Entries
-        </h3>
-        <div class="overflow-x-auto -mx-1 px-1">
-          <table class="w-full min-w-[540px] text-left border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-b border-slate-200 dark:border-slate-700">
-                <th class="py-2.5 px-2.5 sm:px-3 font-bold">REP</th>
-                <th class="py-2.5 px-2.5 sm:px-3 font-bold">LINE</th>
-                <th class="py-2.5 px-2.5 sm:px-3 font-bold text-right">SALES</th>
-                <th class="py-2.5 px-2.5 sm:px-3 font-bold text-right">COLLECTION</th>
-                <th class="py-2.5 px-2.5 sm:px-3 font-bold text-center">VISIT</th>
-                <th class="py-2.5 px-2.5 sm:px-3 font-bold text-center">NEW</th>
-                <th class="py-2.5 px-2.5 sm:px-3 font-bold text-center">Reg.</th>
-                <th class="py-2.5 px-2.5 sm:px-3 font-bold text-right">KM</th>
-              </tr>
-            </thead>
-            <tbody id="rep-preview-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
-          </table>
-        </div>
-      </section>
-
     </main>
   </div>
 
   <script>
-    /**
-     * Area Manager Daily Report & A4 PNG Exporter
-     * Features:
-     * - Passcode Gate with separate Rep Passcode (default 1111) and ASM Passcode (default 9999)
-     * - Area Manager Passcode Changer anytime after ASM login
-     * - Calendar Date Picker (YYYY-MM-DD) storing and loading per-date reports
-     * - Rep View (select/add rep, INGCO/WADFOW line, LEAVE + note or metrics)
-     * - Area Manager View (add/edit/delete rep, brand/leave controls, header/area & fillable block, live KPIs/breakdown, A4 PNG export, WhatsApp share)
-     * - Automatic Supabase live sync across devices (Phone & Laptop) with localStorage fallback
-     */
     (function () {
       'use strict';
 
-      const STORAGE_PREFIX = 'asm_daily_report_v3_';
-      const PASSCODES_KEY = 'asm_daily_report_passcodes_v3';
-      const SUPABASE_CFG_KEY = 'asm_daily_report_supabase_v3';
-      const THEME_KEY = 'asm_daily_report_theme_v3';
-      const DEFAULT_DATE = (function () {
-        const d = new Date();
-        const pad = (n) => String(n).padStart(2, '0');
-        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-      })();
-      const AUTO_SYNC_INTERVAL_MS = 15000;
+      const STORAGE_PREFIX = 'asm_daily_report_v6_';
+      const PASSCODES_KEY = 'asm_daily_report_passcodes_v6';
+      const SUPABASE_CFG_KEY = 'asm_daily_report_supabase_v6';
+      const THEME_KEY = 'asm_daily_report_theme_v6';
+      const REP_PHONE_TAGS_KEY = 'asm_daily_report_rep_phone_tags_v6';
+      const AUTO_SYNC_INTERVAL_MS = 5000;
+      const DEFAULT_BRAND_TAGS = ['INGCO', 'BEKER', 'TOTAL', 'WADFOW', 'DECAL'];
 
-      // ====== PERMANENT SUPABASE CONNECTION (edit these two lines) ======
-      const DEFAULT_SUPABASE_URL = 'https://zcyvfmgvjtcgvlgakqvi.supabase.co';
-      const DEFAULT_SUPABASE_KEY = 'PASTE_YOUR_PUBLISHABLE_KEY_HERE';
-      // ==================================================================
-
-      function createDefaultRows() {
-        return [
-          { id: 'r1', rep: 'INDIKA', brand: 'INGCO', isLeave: false, leaveNote: '', rowTint: 'yellow', sales: 0, collection: 0, visit: 6, newDealer: 0, reg: 0, km: 175 },
-          { id: 'r2', rep: 'GALKOTUWA', brand: 'INGCO', isLeave: false, leaveNote: '', rowTint: 'yellow', sales: 0, collection: 76724, visit: 7, newDealer: 1, reg: 0, km: 160 },
-          { id: 'r3', rep: 'DARSHANA', brand: 'WADFOW', isLeave: false, leaveNote: '', rowTint: 'yellow', sales: 46700, collection: 56475, visit: 7, newDealer: 0, reg: 0, km: 84 },
-          { id: 'r4', rep: 'MILINDA', brand: 'INGCO', isLeave: false, leaveNote: '', rowTint: 'yellow', sales: 70680, collection: 0, visit: 5, newDealer: 0, reg: 0, km: 193 },
-          { id: 'r5', rep: 'ASELA (RA...)', brand: 'WADFOW', isLeave: false, leaveNote: '', rowTint: 'blue', sales: 61850, collection: 0, visit: 5, newDealer: 0, reg: 0, km: 164 },
-          { id: 'r6', rep: 'PASAN', brand: 'WADFOW', isLeave: false, leaveNote: '', rowTint: 'blue', sales: 0, collection: 0, visit: 5, newDealer: 0, reg: 0, km: 87 },
-          { id: 'r7', rep: 'PUSHPAKUMARA', brand: 'INGCO', isLeave: false, leaveNote: '', rowTint: 'blue', sales: 50110, collection: 0, visit: 6, newDealer: 0, reg: 0, km: 138 },
-        ];
+      function getTodayIsoDate() {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
       }
 
-      function createDefaultDayReport(isoDate) {
+      function createEmptyDayReport(isoDate) {
         return {
           date: isoDate,
-          title: `${formatDotDate(isoDate)} ASM PRIYANTHA`,
-          area: 'Ambanpola area',
-          rows: createDefaultRows(),
+          title: '',
+          area: '',
+          remark: '',
+          rows: [],
           asmSummary: {
-            asm: 'Ambanpola area',
-            rep: 'Pasan',
+            asm: '',
+            rep: '',
             sales: '',
             collection: '',
-            visit: '5',
+            visit: '',
             newDealer: '',
           },
         };
       }
 
+      const TODAY_ISO = getTodayIsoDate();
+
       const state = {
-        role: null, // null (locked) | 'rep' | 'asm'
-        selectedDate: DEFAULT_DATE,
-        report: createDefaultDayReport(DEFAULT_DATE),
+        role: null,
+        selectedDate: TODAY_ISO,
+        report: createEmptyDayReport(TODAY_ISO),
         passcodes: {
           rep: '1111',
           asm: '9999',
         },
         supabase: {
-          url: '',
-          anonKey: '',
-          connected: false,
+          url: 'https://zcyvfmgvjtcgvlgakqvi.supabase.co',
+          anonKey: 'sb_publishable_gqM3c8zEFBWf3zlR4KmECQ_2o92kj0q',
+          connected: true,
         },
         theme: 'dark',
-        lastSyncedJson: '',
+        repFormDraft: {
+          availableTags: [...DEFAULT_BRAND_TAGS],
+          selectedTags: ['INGCO', 'BEKER', 'TOTAL'],
+          breakdown: {
+            INGCO: { sales: '', collection: '' },
+            BEKER: { sales: '', collection: '' },
+            TOTAL: { sales: '', collection: '' },
+          },
+        },
       };
 
       let toastTimer = null;
       let autoSyncTimer = null;
       let isSyncingNow = false;
+      let loginPasscodeTimer = null;
 
       const dom = {
         html: document.documentElement,
         toastBanner: document.getElementById('toast-banner'),
         toastMessage: document.getElementById('toast-message'),
         toastClose: document.getElementById('toast-close'),
-        // Gate Screen
         roleScreen: document.getElementById('role-selection-screen'),
         passcodeLoginForm: document.getElementById('passcode-login-form'),
         accessPasscodeInput: document.getElementById('access-passcode-input'),
         passcodeErrorMsg: document.getElementById('passcode-error-msg'),
         entryThemeToggle: document.getElementById('entry-theme-toggle'),
-        // Workspace
         workspaceApp: document.getElementById('workspace-app'),
         activeRoleBadge: document.getElementById('active-role-badge'),
         workspaceTitleBanner: document.getElementById('workspace-title-banner'),
@@ -1071,23 +1075,31 @@
         appThemeToggleMobile: document.getElementById('app-theme-toggle-mobile'),
         // Rep View
         repViewPanel: document.getElementById('rep-view-panel'),
-        repLiveTableSection: document.getElementById('rep-live-table-section'),
+
         repSelectedDatePill: document.getElementById('rep-selected-date-pill'),
         repEntryForm: document.getElementById('rep-entry-form'),
         repNameSelect: document.getElementById('rep-name-select'),
-        repCustomName: document.getElementById('rep-custom-name'),
-        repBrandSelect: document.getElementById('rep-brand-select'),
+        repAreaInput: document.getElementById('rep-area-input'),
         repLeaveCheckbox: document.getElementById('rep-leave-checkbox'),
         repLeaveNoteWrapper: document.getElementById('rep-leave-note-wrapper'),
         repLeaveNoteInput: document.getElementById('rep-leave-note-input'),
         repNumericFields: document.getElementById('rep-numeric-fields'),
-        repSalesInput: document.getElementById('rep-sales-input'),
-        repCollectionInput: document.getElementById('rep-collection-input'),
+        repCustomTagInput: document.getElementById('rep-custom-tag-input'),
+        repAddCustomTagBtn: document.getElementById('rep-add-custom-tag-btn'),
+        repBrandTagsContainer: document.getElementById('rep-brand-tags-container'),
+        repBrandBreakdownTbody: document.getElementById('rep-brand-breakdown-tbody'),
+        repTaggedTotalsPill: document.getElementById('rep-tagged-totals-pill'),
         repVisitInput: document.getElementById('rep-visit-input'),
         repNewInput: document.getElementById('rep-new-input'),
         repRegInput: document.getElementById('rep-reg-input'),
         repKmInput: document.getElementById('rep-km-input'),
-        repPreviewTbody: document.getElementById('rep-preview-tbody'),
+        repExcelTbody: document.getElementById('rep-excel-tbody'),
+        copyRepPngBtn: document.getElementById('copy-rep-png-btn'),
+        downloadRepPngBtn: document.getElementById('download-rep-png-btn'),
+        copyRepTableBtn: document.getElementById('copy-rep-table-btn'),
+        repReportFormatSelect: document.getElementById('rep-report-format-select'),
+        copyRepReportBtn: document.getElementById('copy-rep-report-btn'),
+        repGeneratedReportText: document.getElementById('rep-generated-report-text'),
         // ASM View & Controls
         asmViewPanel: document.getElementById('asm-view-panel'),
         passcodeChangeForm: document.getElementById('passcode-change-form'),
@@ -1097,13 +1109,8 @@
         supabaseKeyInput: document.getElementById('supabase-key-input'),
         connectSupabaseBtn: document.getElementById('connect-supabase-btn'),
         liveSyncStatusBadge: document.getElementById('live-sync-status-badge'),
-        repSyncStatusBadge: document.getElementById('rep-sync-status-badge'),
-        repSupabaseUrlInput: document.getElementById('rep-supabase-url-input'),
-        repSupabaseKeyInput: document.getElementById('rep-supabase-key-input'),
-        repSupabaseKeyShow: document.getElementById('rep-supabase-key-show'),
-        repConnectSupabaseBtn: document.getElementById('rep-connect-supabase-btn'),
         addRepRowBtn: document.getElementById('add-rep-row-btn'),
-        resetSampleBtn: document.getElementById('reset-sample-btn'),
+        clearAllBtn: document.getElementById('clear-all-btn'),
         asmTitleInput: document.getElementById('asm-title-input'),
         asmAreaInput: document.getElementById('asm-area-input'),
         asmRowsEditor: document.getElementById('asm-rows-editor'),
@@ -1113,9 +1120,13 @@
         asmFieldCollection: document.getElementById('asm-field-collection'),
         asmFieldVisit: document.getElementById('asm-field-visit'),
         asmFieldNewDealer: document.getElementById('asm-field-new-dealer'),
+        asmFieldRemark: document.getElementById('asm-field-remark'),
+        copyAsmPngBtn: document.getElementById('copy-asm-png-btn'),
+        copyAsmTableBtn: document.getElementById('copy-asm-table-btn'),
         downloadPngBtn: document.getElementById('download-png-btn'),
         sendWhatsappBtn: document.getElementById('send-whatsapp-btn'),
-        // KPI & Analysis
+        saveAsmReportBtn: document.getElementById('save-asm-report-btn'),
+        // KPI
         kpiTotalSales: document.getElementById('kpi-total-sales'),
         kpiTotalCollection: document.getElementById('kpi-total-collection'),
         kpiTotalVisits: document.getElementById('kpi-total-visits'),
@@ -1123,12 +1134,7 @@
         kpiTotalKm: document.getElementById('kpi-total-km'),
         kpiTopRep: document.getElementById('kpi-top-rep'),
         kpiAvgPerVisit: document.getElementById('kpi-avg-per-visit'),
-        analysisIngcoSummary: document.getElementById('analysis-ingco-summary'),
-        analysisWadfowSummary: document.getElementById('analysis-wadfow-summary'),
-        analysisLeaveSummary: document.getElementById('analysis-leave-summary'),
-        analysisLeaveCountBadge: document.getElementById('analysis-leave-count-badge'),
         // A4 Sheet Elements
-        a4ReportSheet: document.getElementById('a4-report-sheet'),
         sheetHeaderTitle: document.getElementById('sheet-header-title'),
         sheetRepTbody: document.getElementById('sheet-rep-tbody'),
         sheetTotalSales: document.getElementById('sheet-total-sales'),
@@ -1143,15 +1149,20 @@
         sheetCollectionVal: document.getElementById('sheet-collection-val'),
         sheetVisitVal: document.getElementById('sheet-visit-val'),
         sheetNewDealerVal: document.getElementById('sheet-new-dealer-val'),
-        sheetAnalysisTopRep: document.getElementById('sheet-analysis-top-rep'),
-        sheetAnalysisAvgVisit: document.getElementById('sheet-analysis-avg-visit'),
-        sheetAnalysisLinesLeave: document.getElementById('sheet-analysis-lines-leave'),
+        sheetRemarkRow: document.getElementById('sheet-remark-row'),
+        sheetRemarkVal: document.getElementById('sheet-remark-val'),
         sheetFooterMeta: document.getElementById('sheet-footer-meta'),
       };
 
+      function formatSlashDate(isoDate) {
+        const parts = String(isoDate || '').split('-');
+        if (parts.length !== 3) return isoDate || '';
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      }
+
       function formatDotDate(isoDate) {
         const parts = String(isoDate || '').split('-');
-        if (parts.length !== 3) return isoDate || '17.12.2026';
+        if (parts.length !== 3) return isoDate || '';
         return `${parts[2]}.${parts[1]}.${parts[0]}`;
       }
 
@@ -1165,8 +1176,8 @@
         return Number.isNaN(parsed) || parsed < 0 ? 0 : parsed;
       }
 
-      function normalizeBrand(b) {
-        return String(b || '').toUpperCase() === 'WADFOW' ? 'WADFOW' : 'INGCO';
+      function cleanTagName(t) {
+        return String(t || '').trim().toUpperCase();
       }
 
       function escapeHtml(str) {
@@ -1183,7 +1194,7 @@
         dom.toastBanner.classList.remove('hidden');
         dom.toastBanner.classList.add('flex');
         if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(hideToast, 4500);
+        toastTimer = setTimeout(hideToast, 4000);
       }
 
       function hideToast() {
@@ -1203,6 +1214,41 @@
         } catch (e) {}
       }
 
+      function loadRepPhoneSavedTags() {
+        try {
+          const raw = localStorage.getItem(REP_PHONE_TAGS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            const avail = Array.isArray(parsed.availableTags) && parsed.availableTags.length > 0
+              ? parsed.availableTags.map(cleanTagName).filter(Boolean)
+              : [...DEFAULT_BRAND_TAGS];
+            const sel = Array.isArray(parsed.selectedTags) && parsed.selectedTags.length > 0
+              ? parsed.selectedTags.map(cleanTagName).filter(Boolean)
+              : ['INGCO', 'BEKER', 'TOTAL'];
+
+            state.repFormDraft.availableTags = Array.from(new Set([...DEFAULT_BRAND_TAGS, ...avail]));
+            state.repFormDraft.selectedTags = sel;
+            sel.forEach((tag) => {
+              if (!state.repFormDraft.breakdown[tag]) {
+                state.repFormDraft.breakdown[tag] = { sales: '', collection: '' };
+              }
+            });
+          }
+        } catch (e) {}
+      }
+
+      function saveRepPhoneTags() {
+        try {
+          localStorage.setItem(
+            REP_PHONE_TAGS_KEY,
+            JSON.stringify({
+              availableTags: state.repFormDraft.availableTags,
+              selectedTags: state.repFormDraft.selectedTags,
+            })
+          );
+        } catch (e) {}
+      }
+
       function loadPasscodes() {
         try {
           const raw = localStorage.getItem(PASSCODES_KEY);
@@ -1214,10 +1260,11 @@
         } catch (e) {}
       }
 
-      function savePasscodes() {
+      function savePasscodes(syncCloud = true) {
         try {
           localStorage.setItem(PASSCODES_KEY, JSON.stringify(state.passcodes));
         } catch (e) {}
+        if (syncCloud) pushPasscodesToSupabase();
       }
 
       function loadSupabaseConfig() {
@@ -1225,72 +1272,132 @@
           const raw = localStorage.getItem(SUPABASE_CFG_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            state.supabase.url = String(parsed.url || '').trim();
-            state.supabase.anonKey = String(parsed.anonKey || '').trim();
-            // Automatically mark connected when both URL and anon key are saved
+            state.supabase.url = String(parsed.url || 'https://zcyvfmgvjtcgvlgakqvi.supabase.co').trim();
+            state.supabase.anonKey = String(parsed.anonKey || 'sb_publishable_gqM3c8zEFBWf3zlR4KmECQ_2o92kj0q').trim();
             state.supabase.connected = Boolean(state.supabase.url && state.supabase.anonKey);
-          }
-        } catch (e) {}
-        // Built-in default connection: used whenever nothing is saved in the browser,
-        // so the app auto-connects after Chrome is closed/reopened or on another device.
-        if (!state.supabase.url || !state.supabase.anonKey) {
-          if (DEFAULT_SUPABASE_URL && DEFAULT_SUPABASE_KEY && !DEFAULT_SUPABASE_KEY.startsWith('PASTE_')) {
-            state.supabase.url = DEFAULT_SUPABASE_URL;
-            state.supabase.anonKey = DEFAULT_SUPABASE_KEY;
+          } else {
+            state.supabase.url = 'https://zcyvfmgvjtcgvlgakqvi.supabase.co';
+            state.supabase.anonKey = 'sb_publishable_gqM3c8zEFBWf3zlR4KmECQ_2o92kj0q';
             state.supabase.connected = true;
           }
-        }
+        } catch (e) {}
       }
 
       function saveSupabaseConfig() {
         try {
           localStorage.setItem(
             SUPABASE_CFG_KEY,
-            JSON.stringify({
-              url: state.supabase.url,
-              anonKey: state.supabase.anonKey,
-            })
+            JSON.stringify({ url: state.supabase.url, anonKey: state.supabase.anonKey })
           );
         } catch (e) {}
       }
 
       function updateSyncBadge() {
-        const live = state.supabase.connected && state.supabase.url && state.supabase.anonKey;
-        const liveCls = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0';
-        const localCls = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0';
-        [dom.liveSyncStatusBadge, dom.repSyncStatusBadge].forEach((el) => {
-          if (!el) return;
-          el.textContent = live ? 'Supabase Live' : 'Local Mode';
-          el.className = live ? liveCls : localCls;
-        });
-        dom.workspaceSubtitle.textContent = live
-          ? 'දෛනික වාර්තා පද්ධතිය · Auto Cloud Sync Active'
+        const isLive = Boolean(state.supabase.connected && state.supabase.url && state.supabase.anonKey);
+        const cls = isLive
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0'
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0';
+        const txt = isLive ? 'Supabase Live' : 'Local Mode';
+
+        dom.liveSyncStatusBadge.textContent = txt;
+        dom.liveSyncStatusBadge.className = cls;
+
+        dom.workspaceSubtitle.textContent = isLive
+          ? 'දෛනික වාර්තා පද්ධතිය · Auto Cloud Sync (5s)'
           : 'දෛනික වාර්තා පද්ධතිය · Browser Local Storage';
       }
 
-      // Keep the Supabase inputs (ASM + Rep) in step with saved config, without clobbering what a user is typing
-      function fillSupabaseInputs() {
-        [
-          [dom.supabaseUrlInput, state.supabase.url],
-          [dom.supabaseKeyInput, state.supabase.anonKey],
-          [dom.repSupabaseUrlInput, state.supabase.url],
-          [dom.repSupabaseKeyInput, state.supabase.anonKey],
-        ].forEach(([el, val]) => {
-          if (el && document.activeElement !== el) el.value = val;
-        });
+      async function pushPasscodesToSupabase() {
+        if (!state.supabase.connected || !state.supabase.url || !state.supabase.anonKey) return;
+        const baseUrl = state.supabase.url.replace(/\/+$/, '');
+        try {
+          await fetch(`${baseUrl}/rest/v1/app_passcodes?on_conflict=id`, {
+            method: 'POST',
+            headers: {
+              apikey: state.supabase.anonKey,
+              Authorization: `Bearer ${state.supabase.anonKey}`,
+              'Content-Type': 'application/json',
+              Prefer: 'resolution=merge-duplicates,return=minimal',
+            },
+            body: JSON.stringify([
+              {
+                id: 'default',
+                rep_passcode: state.passcodes.rep,
+                asm_passcode: state.passcodes.asm,
+                updated_at: new Date().toISOString(),
+              },
+            ]),
+          });
+        } catch (err) {
+          console.warn('Passcode push failed:', err);
+        }
+      }
+
+      async function pullPasscodesFromSupabase() {
+        if (!state.supabase.connected || !state.supabase.url || !state.supabase.anonKey) return;
+        const baseUrl = state.supabase.url.replace(/\/+$/, '');
+        try {
+          const res = await fetch(`${baseUrl}/rest/v1/app_passcodes?id=eq.default&select=rep_passcode,asm_passcode`, {
+            method: 'GET',
+            headers: {
+              apikey: state.supabase.anonKey,
+              Authorization: `Bearer ${state.supabase.anonKey}`,
+            },
+          });
+          if (!res.ok) return;
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows.length > 0) {
+            state.passcodes.rep = String(rows[0].rep_passcode || state.passcodes.rep);
+            state.passcodes.asm = String(rows[0].asm_passcode || state.passcodes.asm);
+            savePasscodes(false);
+          }
+        } catch (err) {
+          console.warn('Passcode pull failed:', err);
+        }
       }
 
       function normalizeRow(r, idx) {
         const isLeave = Boolean(r.isLeave);
+        const primaryBrand = cleanTagName(r.brand) || 'INGCO';
+        const tags = Array.isArray(r.tags) && r.tags.length > 0
+          ? r.tags.map(cleanTagName).filter(Boolean)
+          : [primaryBrand];
+
+        const breakdown = {};
+        if (r.brandBreakdown && typeof r.brandBreakdown === 'object') {
+          Object.keys(r.brandBreakdown).forEach((k) => {
+            const tagKey = cleanTagName(k);
+            if (!tagKey) return;
+            breakdown[tagKey] = {
+              sales: toNonNegInt(r.brandBreakdown[k]?.sales),
+              collection: toNonNegInt(r.brandBreakdown[k]?.collection),
+            };
+          });
+        }
+
+        let sales = toNonNegInt(r.sales);
+        let collection = toNonNegInt(r.collection);
+
+        const bKeys = Object.keys(breakdown);
+        if (bKeys.length > 0) {
+          sales = bKeys.reduce((acc, k) => acc + (breakdown[k].sales || 0), 0);
+          collection = bKeys.reduce((acc, k) => acc + (breakdown[k].collection || 0), 0);
+        } else {
+          breakdown[primaryBrand] = { sales, collection };
+        }
+
         return {
           id: r.id || `r-${idx + 1}-${Date.now()}`,
           rep: String(r.rep || `REP ${idx + 1}`),
-          brand: normalizeBrand(r.brand),
+          area: String(r.area || ''),
+          brand: primaryBrand,
+          tags,
+          brandBreakdown: breakdown,
           isLeave,
           leaveNote: String(r.leaveNote || ''),
           rowTint: isLeave ? 'leave' : r.rowTint || 'none',
-          sales: isLeave ? 0 : toNonNegInt(r.sales),
-          collection: isLeave ? 0 : toNonNegInt(r.collection),
+          sales: isLeave ? 0 : sales,
+          collection: isLeave ? 0 : collection,
           visit: isLeave ? 0 : toNonNegInt(r.visit),
           newDealer: isLeave ? 0 : toNonNegInt(r.newDealer),
           reg: isLeave ? 0 : toNonNegInt(r.reg),
@@ -1299,70 +1406,59 @@
       }
 
       function parseReportPayload(isoDate, rawObj) {
-        if (!rawObj || typeof rawObj !== 'object') return createDefaultDayReport(isoDate);
-        const rows = Array.isArray(rawObj.rows)
-          ? rawObj.rows.map((r, i) => normalizeRow(r, i))
-          : createDefaultRows();
+        if (!rawObj || typeof rawObj !== 'object') return createEmptyDayReport(isoDate);
+        const rows = Array.isArray(rawObj.rows) ? rawObj.rows.map((r, i) => normalizeRow(r, i)) : [];
+        const areaText = rawObj.area ?? rawObj.asmSummary?.asm ?? '';
         return {
           date: isoDate,
-          title: rawObj.title || `${formatDotDate(isoDate)} ASM PRIYANTHA`,
-          area: rawObj.area ?? 'Ambanpola area',
+          title: rawObj.title ?? '',
+          area: areaText,
+          remark: String(rawObj.remark ?? rawObj.asmSummary?.remark ?? ''),
           rows,
           asmSummary: {
-            asm: rawObj.asmSummary?.asm ?? 'Ambanpola area',
-            rep: rawObj.asmSummary?.rep ?? 'Pasan',
+            asm: rawObj.asmSummary?.asm ?? areaText,
+            rep: rawObj.asmSummary?.rep ?? '',
             sales: rawObj.asmSummary?.sales ?? '',
             collection: rawObj.asmSummary?.collection ?? '',
-            visit: rawObj.asmSummary?.visit ?? '5',
+            visit: rawObj.asmSummary?.visit ?? '',
             newDealer: rawObj.asmSummary?.newDealer ?? '',
           },
         };
       }
 
       function loadLocalReportForDate(isoDate) {
+        const dotDate = formatDotDate(isoDate);
         try {
           const raw = localStorage.getItem(STORAGE_PREFIX + isoDate);
           if (raw) {
-            return parseReportPayload(isoDate, JSON.parse(raw));
+            const parsed = parseReportPayload(isoDate, JSON.parse(raw));
+            if (!String(parsed.title || '').trim()) parsed.title = `${dotDate} ASM REPORT`;
+            return parsed;
           }
-        } catch (err) {
-          console.warn('Error loading local report:', err);
-        }
-        return createDefaultDayReport(isoDate);
+        } catch (err) {}
+        const empty = createEmptyDayReport(isoDate);
+        empty.title = `${dotDate} ASM REPORT`;
+        return empty;
       }
 
       function saveLocalReportForDate() {
         try {
           localStorage.setItem(STORAGE_PREFIX + state.selectedDate, JSON.stringify(state.report));
-        } catch (err) {
-          console.warn('Error saving local report:', err);
-        }
+        } catch (err) {}
       }
 
-      // Supabase helpers: support both legacy JWT anon keys (eyJ...) and new sb_publishable_ keys
-      let lastSupabaseError = '';
-      function sbBaseUrl() {
-        return String(state.supabase.url || '').trim().replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
-      }
-      function sbHeaders(extra) {
-        const key = state.supabase.anonKey;
-        const h = { apikey: key };
-        if (key.startsWith('eyJ')) h.Authorization = `Bearer ${key}`;
-        return Object.assign(h, extra || {});
-      }
-
-      // Supabase REST helper for daily_reports table
       async function pushReportToSupabase(isoDate, reportObj) {
         if (!state.supabase.connected || !state.supabase.url || !state.supabase.anonKey) return false;
-        const baseUrl = sbBaseUrl();
-        const endpoint = `${baseUrl}/rest/v1/daily_reports?on_conflict=report_date`;
+        const baseUrl = state.supabase.url.replace(/\/+$/, '');
         try {
-          const res = await fetch(endpoint, {
+          const res = await fetch(`${baseUrl}/rest/v1/daily_reports?on_conflict=report_date`, {
             method: 'POST',
-            headers: sbHeaders({
+            headers: {
+              apikey: state.supabase.anonKey,
+              Authorization: `Bearer ${state.supabase.anonKey}`,
               'Content-Type': 'application/json',
               Prefer: 'resolution=merge-duplicates,return=minimal',
-            }),
+            },
             body: JSON.stringify([
               {
                 report_date: isoDate,
@@ -1371,32 +1467,26 @@
               },
             ]),
           });
-          if (res.ok) {
-            state.lastSyncedJson = JSON.stringify(reportObj);
-            lastSupabaseError = '';
-          } else {
-            let detail = '';
-            try { detail = (await res.text()).slice(0, 160); } catch (e) {}
-            lastSupabaseError = `HTTP ${res.status} ${detail}`;
-            console.warn('Supabase push error:', lastSupabaseError);
-          }
           return res.ok;
         } catch (err) {
-          lastSupabaseError = String(err && err.message || err);
-          console.warn('Supabase push failed, using localStorage:', err);
           return false;
         }
       }
 
       async function pullReportFromSupabase(isoDate) {
         if (!state.supabase.connected || !state.supabase.url || !state.supabase.anonKey) return null;
-        const baseUrl = sbBaseUrl();
-        const endpoint = `${baseUrl}/rest/v1/daily_reports?report_date=eq.${encodeURIComponent(isoDate)}&select=payload`;
+        const baseUrl = state.supabase.url.replace(/\/+$/, '');
         try {
-          const res = await fetch(endpoint, {
-            method: 'GET',
-            headers: sbHeaders(),
-          });
+          const res = await fetch(
+            `${baseUrl}/rest/v1/daily_reports?report_date=eq.${encodeURIComponent(isoDate)}&select=payload`,
+            {
+              method: 'GET',
+              headers: {
+                apikey: state.supabase.anonKey,
+                Authorization: `Bearer ${state.supabase.anonKey}`,
+              },
+            }
+          );
           if (!res.ok) return null;
           const rows = await res.json();
           if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
@@ -1404,7 +1494,6 @@
           }
           return null;
         } catch (err) {
-          console.warn('Supabase pull failed, falling back to localStorage:', err);
           return null;
         }
       }
@@ -1412,15 +1501,13 @@
       function persistCurrentReport() {
         saveLocalReportForDate();
         if (state.supabase.connected) {
-          return pushReportToSupabase(state.selectedDate, state.report);
+          pushReportToSupabase(state.selectedDate, state.report);
         }
-        return Promise.resolve(null);
       }
 
-      function isUserTypingInAsmEditor() {
+      function isUserTypingInEditor() {
         const active = document.activeElement;
-        if (!active || !dom.asmViewPanel) return false;
-        if (!dom.asmViewPanel.contains(active)) return false;
+        if (!active) return false;
         const tag = active.tagName.toLowerCase();
         return tag === 'input' || tag === 'select' || tag === 'textarea';
       }
@@ -1431,36 +1518,39 @@
         try {
           state.selectedDate = isoDate;
           if (!silentBackground) {
-            const localReport = loadLocalReportForDate(isoDate);
-            state.report = localReport;
+            state.report = loadLocalReportForDate(isoDate);
             renderAll();
           }
 
           if (state.supabase.connected) {
+            await pullPasscodesFromSupabase();
             const remoteReport = await pullReportFromSupabase(isoDate);
             if (remoteReport) {
+              const nextDot = formatDotDate(isoDate);
+              if (!String(remoteReport.title || '').trim()) {
+                remoteReport.title = `${nextDot} ASM REPORT`;
+              }
               const remoteJson = JSON.stringify(remoteReport);
               const currentJson = JSON.stringify(state.report);
               if (remoteJson !== currentJson) {
                 state.report = remoteReport;
-                state.lastSyncedJson = remoteJson;
                 saveLocalReportForDate();
-                if (!silentBackground || !isUserTypingInAsmEditor()) {
+                if (!silentBackground || !isUserTypingInEditor()) {
                   renderAll();
                 }
                 if (silentBackground && state.role === 'asm') {
-                  showToast('අලුත් Rep/Report දත්ත automatically update විය!');
+                  showToast('අලුත් Rep/Report දත්ත Live Update විය!');
                 } else if (notifyUser) {
-                  showToast(`${formatDotDate(isoDate)} Live data sync විය.`);
+                  showToast(`${formatSlashDate(isoDate)} Live data sync විය.`);
                 }
               } else if (notifyUser) {
-                showToast(`${formatDotDate(isoDate)} දින වාර්තාව sync වී ඇත.`);
+                showToast(`${formatSlashDate(isoDate)} දින වාර්තාව sync වී ඇත.`);
               }
             } else if (notifyUser) {
-              showToast(`${formatDotDate(isoDate)} දින වාර්තාව පූරණය විය.`);
+              showToast(`${formatSlashDate(isoDate)} දින වාර්තාව පූරණය විය.`);
             }
           } else if (notifyUser) {
-            showToast(`${formatDotDate(isoDate)} දින වාර්තාව පූරණය විය.`);
+            showToast(`${formatSlashDate(isoDate)} දින වාර්තාව පූරණය විය.`);
           }
         } finally {
           isSyncingNow = false;
@@ -1470,10 +1560,13 @@
       function startAutoSyncLoop() {
         stopAutoSyncLoop();
         if (!state.supabase.connected) return;
-        autoSyncTimer = setInterval(() => {
-          if (!state.role || !state.supabase.connected) return;
+        autoSyncTimer = setInterval(async () => {
+          if (!state.supabase.connected) return;
           if (document.visibilityState === 'hidden') return;
-          loadDateReportWithSync(state.selectedDate, false, true);
+          await pullPasscodesFromSupabase();
+          if (state.role) {
+            loadDateReportWithSync(state.selectedDate, false, true);
+          }
         }, AUTO_SYNC_INTERVAL_MS);
       }
 
@@ -1484,6 +1577,258 @@
         }
       }
 
+      function startLoginScreenPasscodeSync() {
+        stopLoginScreenPasscodeSync();
+        pullPasscodesFromSupabase();
+        loginPasscodeTimer = setInterval(async () => {
+          if (state.role === null && state.supabase.connected) {
+            await pullPasscodesFromSupabase();
+          } else if (state.role !== null) {
+            stopLoginScreenPasscodeSync();
+          }
+        }, 5000);
+      }
+
+      function stopLoginScreenPasscodeSync() {
+        if (loginPasscodeTimer) {
+          clearInterval(loginPasscodeTimer);
+          loginPasscodeTimer = null;
+        }
+      }
+
+      function getRepDraftTotals() {
+        let salesSum = 0;
+        let collectionSum = 0;
+        state.repFormDraft.selectedTags.forEach((tag) => {
+          const item = state.repFormDraft.breakdown[tag] || { sales: '', collection: '' };
+          salesSum += toNonNegInt(item.sales);
+          collectionSum += toNonNegInt(item.collection);
+        });
+        return { salesSum, collectionSum };
+      }
+
+      /**
+       * Brand color mapping requested by user:
+       * - DECAL: dark orange/red (#ea580c / #dc2626)
+       * - BEKER: blue (#5b9bd5)
+       * - TOTAL: green (#92d050)
+       * - INGCO: yellow (#ffc000)
+       * - WADFOW: sky/blue (#38bdf8)
+       */
+      function getRowColorForBrand(brand, idx) {
+        const b = cleanTagName(brand);
+        if (b === 'DECAL') return '#ea580c'; // තද තැඹිලි / රතු පැහැය
+        if (b === 'BEKER') return '#5b9bd5'; // නිල් පැහැය
+        if (b === 'TOTAL') return '#92d050'; // කොළ පැහැය
+        if (b === 'INGCO') return '#ffc000'; // කහ පැහැය
+        if (b === 'WADFOW') return '#38bdf8';
+        return idx % 3 === 0 ? '#ffc000' : idx % 3 === 1 ? '#5b9bd5' : '#92d050';
+      }
+
+      function renderRepExcelPreviewTable() {
+        if (!dom.repExcelTbody) return;
+        const slashDate = formatSlashDate(state.selectedDate);
+        const tags = state.repFormDraft.selectedTags;
+        const doesIngco = tags.some((t) => cleanTagName(t) === 'INGCO');
+        // If not doing INGCO, date row becomes light blue (#bae6fd), otherwise yellow (#ffc000)
+        const dateRowBg = doesIngco ? '#ffc000' : '#bae6fd';
+
+        const { salesSum, collectionSum } = getRepDraftTotals();
+        const visit = dom.repVisitInput.value === '' ? '0' : String(toNonNegInt(dom.repVisitInput.value));
+        const newD = dom.repNewInput.value === '' ? '0' : String(toNonNegInt(dom.repNewInput.value));
+        const regD = dom.repRegInput.value === '' ? '0' : String(toNonNegInt(dom.repRegInput.value));
+        const km = dom.repKmInput.value === '' ? '0' : String(toNonNegInt(dom.repKmInput.value));
+        const area = dom.repAreaInput.value.trim() || '-';
+
+        const rowsHtml = [];
+        rowsHtml.push(`
+          <tr>
+            <td colspan="2" style="background:${dateRowBg}; color:#0f172a; text-align:center; font-weight:800; font-size:16px;">${escapeHtml(slashDate)}</td>
+          </tr>
+          <tr>
+            <td colspan="2" style="background:#adb9ca; color:#0f172a; text-align:center; font-weight:800; letter-spacing:0.5px;">SALES</td>
+          </tr>
+        `);
+
+        tags.forEach((tag, i) => {
+          const val = toNonNegInt(state.repFormDraft.breakdown[tag]?.sales);
+          const bg = getRowColorForBrand(tag, i);
+          const textColor = cleanTagName(tag) === 'DECAL' ? '#ffffff' : '#0f172a';
+          rowsHtml.push(`
+            <tr style="background:${bg}; color:${textColor}; font-weight:700;">
+              <td>${escapeHtml(tag)}</td>
+              <td style="text-align:right; font-variant-numeric:tabular-nums;">${formatNum(val)}</td>
+            </tr>
+          `);
+        });
+
+        rowsHtml.push(`
+          <tr style="background:#ffffff; color:#0f172a; font-weight:800;">
+            <td>FULL AMOUNT</td>
+            <td style="text-align:right; color:#dc2626; font-variant-numeric:tabular-nums;">${formatNum(salesSum)}</td>
+          </tr>
+          <tr>
+            <td colspan="2" style="background:#adb9ca; color:#0f172a; text-align:center; font-weight:800; letter-spacing:0.5px;">COLLECTION</td>
+          </tr>
+        `);
+
+        tags.forEach((tag, i) => {
+          const val = toNonNegInt(state.repFormDraft.breakdown[tag]?.collection);
+          const bg = getRowColorForBrand(tag, i);
+          const textColor = cleanTagName(tag) === 'DECAL' ? '#ffffff' : '#0f172a';
+          rowsHtml.push(`
+            <tr style="background:${bg}; color:${textColor}; font-weight:700;">
+              <td>${escapeHtml(tag)}</td>
+              <td style="text-align:right; font-variant-numeric:tabular-nums;">${formatNum(val)}</td>
+            </tr>
+          `);
+        });
+
+        rowsHtml.push(`
+          <tr style="background:#ffffff; color:#0f172a; font-weight:800;">
+            <td>FULL AMOUNT</td>
+            <td style="text-align:right; color:#dc2626; font-variant-numeric:tabular-nums;">${formatNum(collectionSum)}</td>
+          </tr>
+          <tr style="background:#b4c6e7; color:#0f172a; font-weight:700;">
+            <td>VISIT</td>
+            <td style="text-align:right;">${escapeHtml(visit)}</td>
+          </tr>
+          <tr style="background:#b4c6e7; color:#0f172a; font-weight:700;">
+            <td>NEW DEALER</td>
+            <td style="text-align:right;">${escapeHtml(newD)}</td>
+          </tr>
+          <tr style="background:#b4c6e7; color:#0f172a; font-weight:700;">
+            <td>REGITERED DEALER</td>
+            <td style="text-align:right;">${escapeHtml(regD)}</td>
+          </tr>
+          <tr style="background:#b4c6e7; color:#0f172a; font-weight:700;">
+            <td>KM</td>
+            <td style="text-align:right;">${escapeHtml(km)}</td>
+          </tr>
+          <tr style="background:#b4c6e7; color:#0f172a; font-weight:800;">
+            <td>AREA</td>
+            <td style="text-align:left;">${escapeHtml(area)}</td>
+          </tr>
+        `);
+
+        dom.repExcelTbody.innerHTML = rowsHtml.join('');
+      }
+
+      function updateRepGeneratedReportText() {
+        if (!dom.repGeneratedReportText) return;
+        const slashDate = formatSlashDate(state.selectedDate);
+        const tags = state.repFormDraft.selectedTags;
+        const { salesSum, collectionSum } = getRepDraftTotals();
+        const visit = toNonNegInt(dom.repVisitInput.value);
+        const newD = toNonNegInt(dom.repNewInput.value);
+        const regD = toNonNegInt(dom.repRegInput.value);
+        const km = toNonNegInt(dom.repKmInput.value);
+        const area = dom.repAreaInput.value.trim() || '-';
+        const formatType = dom.repReportFormatSelect.value;
+
+        if (dom.repLeaveCheckbox.checked) {
+          const note = dom.repLeaveNoteInput.value.trim();
+          dom.repGeneratedReportText.value = `${slashDate}\nSTATUS: LEAVE${note ? ` (${note})` : ''}\nAREA: ${area}`;
+          renderRepExcelPreviewTable();
+          return;
+        }
+
+        if (formatType === 'compact') {
+          const sParts = tags.map((t) => `${t}: ${formatNum(state.repFormDraft.breakdown[t]?.sales)}`).join(' | ');
+          const cParts = tags.map((t) => `${t}: ${formatNum(state.repFormDraft.breakdown[t]?.collection)}`).join(' | ');
+          dom.repGeneratedReportText.value = [
+            `*${slashDate}*`,
+            `SALES: ${sParts} -> *FULL: ${formatNum(salesSum)}*`,
+            `COLLECTION: ${cParts} -> *FULL: ${formatNum(collectionSum)}*`,
+            `VISIT: ${visit} | NEW: ${newD} | REG: ${regD} | KM: ${km}`,
+            `AREA: ${area}`,
+          ].join('\n');
+        } else {
+          const lines = [`${slashDate}`, `--- SALES ---`];
+          tags.forEach((t) => {
+            lines.push(`${t}: ${formatNum(state.repFormDraft.breakdown[t]?.sales)}`);
+          });
+          lines.push(`FULL AMOUNT: ${formatNum(salesSum)}`);
+          lines.push(`--- COLLECTION ---`);
+          tags.forEach((t) => {
+            lines.push(`${t}: ${formatNum(state.repFormDraft.breakdown[t]?.collection)}`);
+          });
+          lines.push(`FULL AMOUNT: ${formatNum(collectionSum)}`);
+          lines.push(`-------------------`);
+          lines.push(`VISIT: ${visit}`);
+          lines.push(`NEW DEALER: ${newD}`);
+          lines.push(`REGITERED DEALER: ${regD}`);
+          lines.push(`KM: ${km}`);
+          lines.push(`AREA: ${area}`);
+          dom.repGeneratedReportText.value = lines.join('\n');
+        }
+
+        renderRepExcelPreviewTable();
+      }
+
+      function renderRepBrandTaggingUi() {
+        dom.repBrandTagsContainer.innerHTML = state.repFormDraft.availableTags
+          .map((tag) => {
+            const active = state.repFormDraft.selectedTags.includes(tag);
+            return `
+              <button
+                type="button"
+                data-toggle-tag="${escapeHtml(tag)}"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer border ${
+                  active
+                    ? 'bg-sky-600 text-white border-sky-600 shadow-xs'
+                    : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:border-sky-400'
+                }"
+              >
+                ${active ? '✓ ' : '+ '}${escapeHtml(tag)}
+              </button>
+            `;
+          })
+          .join('');
+
+        dom.repBrandBreakdownTbody.innerHTML = state.repFormDraft.selectedTags
+          .map((tag) => {
+            if (!state.repFormDraft.breakdown[tag]) {
+              state.repFormDraft.breakdown[tag] = { sales: '', collection: '' };
+            }
+            const item = state.repFormDraft.breakdown[tag];
+            return `
+              <tr>
+                <td class="py-2 px-3 font-extrabold text-slate-900 dark:text-white">${escapeHtml(tag)}</td>
+                <td class="py-2 px-3 text-right">
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    placeholder=""
+                    data-breakdown-tag="${escapeHtml(tag)}"
+                    data-breakdown-field="sales"
+                    value="${escapeHtml(item.sales)}"
+                    class="rep-breakdown-input w-28 sm:w-36 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-2.5 py-1 text-right text-xs sm:text-sm font-semibold tabular-nums text-slate-900 dark:text-white"
+                  />
+                </td>
+                <td class="py-2 px-3 text-right">
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    placeholder=""
+                    data-breakdown-tag="${escapeHtml(tag)}"
+                    data-breakdown-field="collection"
+                    value="${escapeHtml(item.collection)}"
+                    class="rep-breakdown-input w-28 sm:w-36 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-2.5 py-1 text-right text-xs sm:text-sm font-semibold tabular-nums text-slate-900 dark:text-white"
+                  />
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        const { salesSum, collectionSum } = getRepDraftTotals();
+        dom.repTaggedTotalsPill.textContent = `Sales: ${formatNum(salesSum)} · Collection: ${formatNum(collectionSum)}`;
+        updateRepGeneratedReportText();
+      }
+
       function computeTotalsAndAnalysis(rows) {
         let totalSales = 0;
         let totalCollection = 0;
@@ -1491,47 +1836,27 @@
         let totalNew = 0;
         let totalReg = 0;
         let totalKm = 0;
-
-        let ingcoCount = 0;
-        let ingcoSales = 0;
-        let wadfowCount = 0;
-        let wadfowSales = 0;
-
-        const leaveItems = [];
+        let leaveCount = 0;
         let topRepName = '-';
         let topRepSales = -1;
 
         rows.forEach((rawRow, i) => {
           const r = normalizeRow(rawRow, i);
-          const brand = normalizeBrand(r.brand);
-
-          if (brand === 'WADFOW') {
-            wadfowCount += 1;
-            wadfowSales += r.sales;
-          } else {
-            ingcoCount += 1;
-            ingcoSales += r.sales;
-          }
-
           if (r.isLeave) {
-            leaveItems.push(r.leaveNote ? `${r.rep} (${r.leaveNote})` : r.rep);
+            leaveCount += 1;
             return;
           }
-
           totalSales += r.sales;
           totalCollection += r.collection;
           totalVisit += r.visit;
           totalNew += r.newDealer;
           totalReg += r.reg;
           totalKm += r.km;
-
           if (r.sales > topRepSales) {
             topRepSales = r.sales;
-            topRepName = `${r.rep} [${brand}]`;
+            topRepName = r.rep;
           }
         });
-
-        const avgSalesPerVisit = totalVisit > 0 ? Math.round(totalSales / totalVisit) : 0;
 
         return {
           totalSales,
@@ -1540,43 +1865,18 @@
           totalNew,
           totalReg,
           totalKm,
-          ingcoCount,
-          ingcoSales,
-          wadfowCount,
-          wadfowSales,
-          leaveCount: leaveItems.length,
-          leaveListText: leaveItems.length > 0 ? leaveItems.join(', ') : 'කිසිවෙකු Leave නැත',
+          leaveCount,
           topRepLabel: topRepSales > 0 ? `${topRepName} (${formatNum(topRepSales)})` : '-',
-          avgSalesPerVisit,
+          avgSalesPerVisit: totalVisit > 0 ? Math.round(totalSales / totalVisit) : 0,
         };
       }
 
-      function syncRepLeaveUi() {
-        const isLeave = dom.repLeaveCheckbox.checked;
-        if (isLeave) {
-          dom.repLeaveNoteWrapper.classList.remove('hidden');
-          dom.repNumericFields.classList.add('opacity-45', 'pointer-events-none');
-          [
-            dom.repSalesInput,
-            dom.repCollectionInput,
-            dom.repVisitInput,
-            dom.repNewInput,
-            dom.repRegInput,
-            dom.repKmInput,
-          ].forEach((el) => {
-            el.value = '0';
-          });
-        } else {
-          dom.repLeaveNoteWrapper.classList.add('hidden');
-          dom.repNumericFields.classList.remove('opacity-45', 'pointer-events-none');
-        }
-      }
-
       function renderAll() {
+        const slashDate = formatSlashDate(state.selectedDate);
         const dotDate = formatDotDate(state.selectedDate);
         dom.reportDatePicker.value = state.selectedDate;
-        dom.repSelectedDatePill.textContent = dotDate;
-        dom.workspaceTitleBanner.textContent = state.report.title || `${dotDate} ASM PRIYANTHA`;
+        dom.repSelectedDatePill.textContent = slashDate;
+        dom.workspaceTitleBanner.textContent = state.report.title || `${dotDate} ASM REPORT`;
         updateSyncBadge();
 
         if (state.role === 'rep') {
@@ -1585,7 +1885,6 @@
           dom.activeRoleBadge.textContent = 'Rep View';
           dom.activeRoleBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-600 text-white shrink-0';
           dom.repViewPanel.classList.remove('hidden');
-          dom.repLiveTableSection.classList.remove('hidden');
           dom.asmViewPanel.classList.add('hidden');
         } else if (state.role === 'asm') {
           dom.roleScreen.classList.add('hidden');
@@ -1593,7 +1892,6 @@
           dom.activeRoleBadge.textContent = 'Area Manager View';
           dom.activeRoleBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-600 text-white shrink-0';
           dom.repViewPanel.classList.add('hidden');
-          dom.repLiveTableSection.classList.add('hidden');
           dom.asmViewPanel.classList.remove('hidden');
         } else {
           dom.roleScreen.classList.remove('hidden');
@@ -1601,173 +1899,87 @@
           return;
         }
 
-        renderRepSelectAndPreview();
+        renderRepSelect();
+        renderRepBrandTaggingUi();
         renderAsmEditorInputs();
         renderAnalysisAndA4Sheet();
       }
 
-      function renderRepSelectAndPreview() {
-        const currentSelectVal = dom.repNameSelect.value;
-        dom.repNameSelect.innerHTML = state.report.rows
-          .map(
-            (r) =>
-              `<option value="${escapeHtml(r.id)}">${escapeHtml(r.rep)} (${escapeHtml(normalizeBrand(r.brand))}${r.isLeave ? ' · LEAVE' : ''})</option>`
-          )
-          .join('');
-
-        if (currentSelectVal && state.report.rows.some((r) => r.id === currentSelectVal)) {
-          dom.repNameSelect.value = currentSelectVal;
+      function renderRepSelect() {
+        const prev = dom.repNameSelect.value;
+        if (state.report.rows.length === 0) {
+          dom.repNameSelect.innerHTML = `<option value="">-- ASM විසින් Rep එක් කරන තෙක් රැඳී සිටින්න --</option>`;
+        } else {
+          dom.repNameSelect.innerHTML =
+            `<option value="">-- Rep තෝරන්න --</option>` +
+            state.report.rows
+              .map(
+                (r) =>
+                  `<option value="${escapeHtml(r.id)}">${escapeHtml(r.rep)} (${escapeHtml((r.tags || [r.brand]).join(', '))})</option>`
+              )
+              .join('');
         }
-
-        dom.repPreviewTbody.innerHTML = state.report.rows
-          .map((r) => {
-            const brand = normalizeBrand(r.brand);
-            const brandBadge =
-              brand === 'WADFOW'
-                ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300">WADFOW</span>`
-                : `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300">INGCO</span>`;
-
-            if (r.isLeave) {
-              return `
-                <tr class="bg-rose-500/5 hover:bg-rose-500/10">
-                  <td class="py-2.5 px-2.5 sm:px-3 font-bold text-slate-900 dark:text-white">${escapeHtml(r.rep)}</td>
-                  <td class="py-2.5 px-2.5 sm:px-3">${brandBadge}</td>
-                  <td colspan="6" class="py-2.5 px-2.5 sm:px-3 text-center font-bold text-rose-600 dark:text-rose-400">
-                    LEAVE${r.leaveNote ? ` — ${escapeHtml(r.leaveNote)}` : ''}
-                  </td>
-                </tr>
-              `;
-            }
-
-            return `
-              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                <td class="py-2.5 px-2.5 sm:px-3 font-bold text-slate-900 dark:text-white">${escapeHtml(r.rep)}</td>
-                <td class="py-2.5 px-2.5 sm:px-3">${brandBadge}</td>
-                <td class="py-2.5 px-2.5 sm:px-3 text-right tabular-nums">${formatNum(r.sales)}</td>
-                <td class="py-2.5 px-2.5 sm:px-3 text-right tabular-nums">${formatNum(r.collection)}</td>
-                <td class="py-2.5 px-2.5 sm:px-3 text-center tabular-nums">${formatNum(r.visit)}</td>
-                <td class="py-2.5 px-2.5 sm:px-3 text-center tabular-nums">${formatNum(r.newDealer)}</td>
-                <td class="py-2.5 px-2.5 sm:px-3 text-center tabular-nums">${formatNum(r.reg)}</td>
-                <td class="py-2.5 px-2.5 sm:px-3 text-right tabular-nums">${formatNum(r.km)}</td>
-              </tr>
-            `;
-          })
-          .join('');
+        if (prev && state.report.rows.some((r) => r.id === prev)) {
+          dom.repNameSelect.value = prev;
+        }
       }
 
       function renderAsmEditorInputs() {
         dom.newRepPasscodeInput.value = state.passcodes.rep;
         dom.newAsmPasscodeInput.value = state.passcodes.asm;
-        fillSupabaseInputs();
+        dom.supabaseUrlInput.value = state.supabase.url;
+        dom.supabaseKeyInput.value = state.supabase.anonKey;
 
         dom.asmTitleInput.value = state.report.title;
         dom.asmAreaInput.value = state.report.area;
-
         dom.asmFieldAsm.value = state.report.asmSummary.asm;
         dom.asmFieldRep.value = state.report.asmSummary.rep;
         dom.asmFieldSales.value = state.report.asmSummary.sales;
         dom.asmFieldCollection.value = state.report.asmSummary.collection;
         dom.asmFieldVisit.value = state.report.asmSummary.visit;
         dom.asmFieldNewDealer.value = state.report.asmSummary.newDealer;
+        dom.asmFieldRemark.value = state.report.remark || '';
+
+        if (state.report.rows.length === 0) {
+          dom.asmRowsEditor.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">තවම Rep දත්ත නැත. "+ Add Rep" ඔබන්න හෝ Repලා submit කරන තෙක් රැඳී සිටින්න.</p>`;
+          return;
+        }
 
         dom.asmRowsEditor.innerHTML = state.report.rows
           .map((rawRow, idx) => {
             const r = normalizeRow(rawRow, idx);
-            const disabledAttr = r.isLeave ? 'disabled' : '';
             return `
               <div class="p-3 rounded-xl ${r.isLeave ? 'bg-rose-500/5 border-rose-500/30' : 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800'} border space-y-2.5">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div class="flex items-center gap-2 flex-1 min-w-0">
                     <span class="text-[11px] font-bold text-slate-400 shrink-0">#${idx + 1}</span>
-                    <input
-                      type="text"
-                      data-row-id="${escapeHtml(r.id)}"
-                      data-field="rep"
-                      value="${escapeHtml(r.rep)}"
-                      aria-label="REP name"
-                      class="asm-row-input flex-1 min-w-0 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 text-xs font-bold text-slate-900 dark:text-white"
-                    />
+                    <input type="text" data-row-id="${escapeHtml(r.id)}" data-field="rep" value="${escapeHtml(r.rep)}" class="asm-row-input flex-1 min-w-0 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 text-xs font-bold text-slate-900 dark:text-white" />
                   </div>
-                  <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                    <select
-                      data-row-id="${escapeHtml(r.id)}"
-                      data-field="brand"
-                      aria-label="Brand line"
-                      class="asm-row-select rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-100"
-                    >
-                      <option value="INGCO" ${r.brand === 'INGCO' ? 'selected' : ''}>INGCO</option>
-                      <option value="WADFOW" ${r.brand === 'WADFOW' ? 'selected' : ''}>WADFOW</option>
-                    </select>
-                    <select
-                      data-row-id="${escapeHtml(r.id)}"
-                      data-field="rowTint"
-                      aria-label="Row highlight color"
-                      class="asm-row-select rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1.5 text-xs text-slate-700 dark:text-slate-200"
-                    >
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <select data-row-id="${escapeHtml(r.id)}" data-field="rowTint" class="asm-row-select rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1.5 text-xs">
                       <option value="yellow" ${r.rowTint === 'yellow' ? 'selected' : ''}>Yellow</option>
                       <option value="blue" ${r.rowTint === 'blue' ? 'selected' : ''}>Blue</option>
                       <option value="none" ${r.rowTint === 'none' ? 'selected' : ''}>Plain</option>
                     </select>
                     <label class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-rose-500/10 text-rose-700 dark:text-rose-300 text-xs font-bold cursor-pointer">
-                      <input
-                        type="checkbox"
-                        data-row-id="${escapeHtml(r.id)}"
-                        data-field="isLeave"
-                        ${r.isLeave ? 'checked' : ''}
-                        class="asm-row-checkbox accent-rose-600 cursor-pointer"
-                      />
+                      <input type="checkbox" data-row-id="${escapeHtml(r.id)}" data-field="isLeave" ${r.isLeave ? 'checked' : ''} class="asm-row-checkbox accent-rose-600 cursor-pointer" />
                       <span>LEAVE</span>
                     </label>
-                    <button
-                      type="button"
-                      data-delete-row="${escapeHtml(r.id)}"
-                      title="Delete Rep"
-                      class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10 cursor-pointer ml-auto sm:ml-0"
-                    >
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
-                      </svg>
+                    <button type="button" data-delete-row="${escapeHtml(r.id)}" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10 cursor-pointer">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
                   </div>
                 </div>
-
                 ${
                   r.isLeave
-                    ? `<div>
-                        <input
-                          type="text"
-                          data-row-id="${escapeHtml(r.id)}"
-                          data-field="leaveNote"
-                          value="${escapeHtml(r.leaveNote)}"
-                          placeholder="Leave reason / note (Optional)..."
-                          class="asm-row-input w-full rounded-md bg-white dark:bg-slate-900 border border-rose-300 dark:border-rose-800 px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
-                        />
-                      </div>`
+                    ? `<input type="text" data-row-id="${escapeHtml(r.id)}" data-field="leaveNote" value="${escapeHtml(r.leaveNote)}" placeholder="Leave note..." class="asm-row-input w-full rounded-md bg-white dark:bg-slate-900 border border-rose-300 px-2.5 py-1.5 text-xs" />`
                     : `<div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                        <div>
-                          <span class="block text-[10px] font-semibold text-slate-500 mb-0.5">SALES</span>
-                          <input type="number" min="0" ${disabledAttr} data-row-id="${escapeHtml(r.id)}" data-field="sales" value="${r.sales}" class="asm-row-input w-full rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs tabular-nums" />
-                        </div>
-                        <div>
-                          <span class="block text-[10px] font-semibold text-slate-500 mb-0.5">COLLECTION</span>
-                          <input type="number" min="0" ${disabledAttr} data-row-id="${escapeHtml(r.id)}" data-field="collection" value="${r.collection}" class="asm-row-input w-full rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs tabular-nums" />
-                        </div>
-                        <div>
-                          <span class="block text-[10px] font-semibold text-slate-500 mb-0.5">VISIT</span>
-                          <input type="number" min="0" ${disabledAttr} data-row-id="${escapeHtml(r.id)}" data-field="visit" value="${r.visit}" class="asm-row-input w-full rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs tabular-nums" />
-                        </div>
-                        <div>
-                          <span class="block text-[10px] font-semibold text-slate-500 mb-0.5">NEW</span>
-                          <input type="number" min="0" ${disabledAttr} data-row-id="${escapeHtml(r.id)}" data-field="newDealer" value="${r.newDealer}" class="asm-row-input w-full rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs tabular-nums" />
-                        </div>
-                        <div>
-                          <span class="block text-[10px] font-semibold text-slate-500 mb-0.5">Reg.</span>
-                          <input type="number" min="0" ${disabledAttr} data-row-id="${escapeHtml(r.id)}" data-field="reg" value="${r.reg}" class="asm-row-input w-full rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs tabular-nums" />
-                        </div>
-                        <div>
-                          <span class="block text-[10px] font-semibold text-slate-500 mb-0.5">KM</span>
-                          <input type="number" min="0" ${disabledAttr} data-row-id="${escapeHtml(r.id)}" data-field="km" value="${r.km}" class="asm-row-input w-full rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs tabular-nums" />
-                        </div>
+                        <div><span class="block text-[10px] text-slate-500">SALES</span><input type="number" min="0" data-row-id="${escapeHtml(r.id)}" data-field="sales" value="${r.sales}" class="asm-row-input w-full rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs tabular-nums" /></div>
+                        <div><span class="block text-[10px] text-slate-500">COLLECTION</span><input type="number" min="0" data-row-id="${escapeHtml(r.id)}" data-field="collection" value="${r.collection}" class="asm-row-input w-full rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs tabular-nums" /></div>
+                        <div><span class="block text-[10px] text-slate-500">VISIT</span><input type="number" min="0" data-row-id="${escapeHtml(r.id)}" data-field="visit" value="${r.visit}" class="asm-row-input w-full rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs tabular-nums" /></div>
+                        <div><span class="block text-[10px] text-slate-500">NEW</span><input type="number" min="0" data-row-id="${escapeHtml(r.id)}" data-field="newDealer" value="${r.newDealer}" class="asm-row-input w-full rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs tabular-nums" /></div>
+                        <div><span class="block text-[10px] text-slate-500">Reg.</span><input type="number" min="0" data-row-id="${escapeHtml(r.id)}" data-field="reg" value="${r.reg}" class="asm-row-input w-full rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs tabular-nums" /></div>
+                        <div><span class="block text-[10px] text-slate-500">KM</span><input type="number" min="0" data-row-id="${escapeHtml(r.id)}" data-field="km" value="${r.km}" class="asm-row-input w-full rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-2 py-1 text-xs tabular-nums" /></div>
                       </div>`
                 }
               </div>
@@ -1795,39 +2007,29 @@
         dom.kpiTopRep.textContent = stats.topRepLabel;
         dom.kpiAvgPerVisit.textContent = `Avg/Visit: ${formatNum(stats.avgSalesPerVisit)} · Leave: ${stats.leaveCount}`;
 
-        dom.analysisIngcoSummary.textContent = `Reps: ${stats.ingcoCount} · Sales: ${formatNum(stats.ingcoSales)}`;
-        dom.analysisWadfowSummary.textContent = `Reps: ${stats.wadfowCount} · Sales: ${formatNum(stats.wadfowSales)}`;
-        dom.analysisLeaveSummary.textContent = stats.leaveListText;
-        dom.analysisLeaveCountBadge.textContent = `${stats.leaveCount} Leave`;
-
-        dom.sheetHeaderTitle.textContent = state.report.title || `${dotDate} ASM PRIYANTHA`;
+        dom.sheetHeaderTitle.textContent = state.report.title || `${dotDate} ASM REPORT`;
 
         dom.sheetRepTbody.innerHTML = state.report.rows
           .map((rawRow, i) => {
             const r = normalizeRow(rawRow, i);
             const bg = getTintBg(r);
-            const repLabel = `${r.rep} (${r.brand === 'WADFOW' ? 'WAD' : 'ING'})`;
-
+            const label = r.rep;
             if (r.isLeave) {
-              const leaveText = r.leaveNote ? `LEAVE — ${r.leaveNote}` : 'LEAVE';
               return `
                 <tr>
-                  <td style="background:${bg};" class="font-bold text-slate-950 text-left">${escapeHtml(repLabel)}</td>
-                  <td colspan="6" style="background:#fff1f2;" class="text-center font-extrabold text-rose-700">${escapeHtml(leaveText)}</td>
+                  <td style="background:${bg};" class="font-bold text-slate-950 text-left">${escapeHtml(label)}</td>
+                  <td colspan="6" style="background:#fff1f2;" class="text-center font-extrabold text-rose-700">LEAVE${r.leaveNote ? ` — ${escapeHtml(r.leaveNote)}` : ''}</td>
                 </tr>
               `;
             }
-
-            const newDisplay = r.newDealer > 0 ? formatNum(r.newDealer) : '-';
-            const regDisplay = r.reg > 0 ? formatNum(r.reg) : '-';
             return `
               <tr>
-                <td style="background:${bg};" class="font-bold text-slate-950 text-left">${escapeHtml(repLabel)}</td>
+                <td style="background:${bg};" class="font-bold text-slate-950 text-left">${escapeHtml(label)}</td>
                 <td class="text-right tabular-nums text-slate-950">${formatNum(r.sales)}</td>
                 <td class="text-right tabular-nums text-slate-950">${formatNum(r.collection)}</td>
                 <td class="text-center tabular-nums text-slate-950">${formatNum(r.visit)}</td>
-                <td class="text-center tabular-nums text-slate-950">${newDisplay}</td>
-                <td class="text-center tabular-nums text-slate-950">${regDisplay}</td>
+                <td class="text-center tabular-nums text-slate-950">${r.newDealer > 0 ? formatNum(r.newDealer) : '-'}</td>
+                <td class="text-center tabular-nums text-slate-950">${r.reg > 0 ? formatNum(r.reg) : '-'}</td>
                 <td class="text-right tabular-nums font-semibold text-slate-950">${formatNum(r.km)}</td>
               </tr>
             `;
@@ -1848,809 +2050,804 @@
         dom.sheetCollectionVal.textContent = s.collection || '-';
         dom.sheetVisitVal.textContent = s.visit || '-';
         dom.sheetNewDealerVal.textContent = s.newDealer || '-';
-
-        dom.sheetAnalysisTopRep.textContent = stats.topRepLabel;
-        dom.sheetAnalysisAvgVisit.textContent = formatNum(stats.avgSalesPerVisit);
-        dom.sheetAnalysisLinesLeave.textContent = `ING ${formatNum(stats.ingcoSales)} / WAD ${formatNum(stats.wadfowSales)} · L:${stats.leaveCount}`;
+        const remarkText = String(state.report.remark || '').trim();
+        if (remarkText) {
+          dom.sheetRemarkRow.classList.remove('hidden');
+          dom.sheetRemarkVal.textContent = remarkText;
+        } else {
+          dom.sheetRemarkRow.classList.add('hidden');
+          dom.sheetRemarkVal.textContent = '';
+        }
         dom.sheetFooterMeta.textContent = `Date: ${dotDate} · Reps: ${state.report.rows.length}`;
       }
 
-      function generateA4PngDataUrl() {
+      async function copyTextToClipboard(text, okMsg) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(okMsg);
+        } catch (err) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(okMsg);
+        }
+      }
+
+      function getAsmTableCopyText() {
+        const stats = computeTotalsAndAnalysis(state.report.rows);
+        const dotDate = formatDotDate(state.selectedDate);
+        const lines = [
+          state.report.title || `${dotDate} ASM REPORT`,
+          `REP\tSALES\tCOLLECTION\tVISIT\tNEW\tReg.\tKM`,
+        ];
+        state.report.rows.forEach((rawRow, i) => {
+          const r = normalizeRow(rawRow, i);
+          if (r.isLeave) {
+            lines.push(`${r.rep}\tLEAVE${r.leaveNote ? ` (${r.leaveNote})` : ''}`);
+          } else {
+            lines.push(`${r.rep}\t${r.sales}\t${r.collection}\t${r.visit}\t${r.newDealer}\t${r.reg}\t${r.km}`);
+          }
+        });
+        lines.push(`TOTAL\t${stats.totalSales}\t${stats.totalCollection}\t${stats.totalVisit}\t${stats.totalNew}\t${stats.totalReg}\t${stats.totalKm}`);
+        lines.push(`ASM AREA: ${state.report.asmSummary.asm || state.report.area || '-'}`);
+        const remarkTxt = String(state.report.remark || '').trim();
+        if (remarkTxt) {
+          lines.push(`REMARK: ${remarkTxt}`);
+        }
+        return lines.join('\n');
+      }
+
+      function dataUrlToBlob(dataUrl) {
+        const parts = dataUrl.split(',');
+        const mimeMatch = parts[0].match(/:(.*?);/);
+        const mime = mimeMatch ? mimeMatch[1] : 'image/png';
+        const binary = atob(parts[1]);
+        const len = binary.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return new Blob([bytes], { type: mime });
+      }
+
+      async function copyPngDataUrlToClipboard(dataUrl, filenameFallback) {
+        try {
+          const blob = dataUrlToBlob(dataUrl);
+          if (navigator.clipboard && typeof ClipboardItem !== 'undefined' && navigator.clipboard.write) {
+            const item = new ClipboardItem({ 'image/png': blob });
+            await navigator.clipboard.write([item]);
+            showToast('PNG Photo Clipboard එකට Copy විය!');
+            return;
+          }
+        } catch (err) {
+          console.warn('Clipboard PNG write fallback:', err);
+        }
+
+        // Fallback if browser blocks image clipboard write: download PNG directly
+        const link = document.createElement('a');
+        link.download = filenameFallback;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('Browser clipboard permission නොමැති බැවින් PNG Photo Download විය!');
+      }
+
+      function generateRepPngDataUrl() {
         const scale = 2;
-        const a4Width = 794;
-        const a4Height = 1123;
+        const width = 520;
+        const slashDate = formatSlashDate(state.selectedDate);
+        const tags = state.repFormDraft.selectedTags;
+        const doesIngco = tags.some((t) => cleanTagName(t) === 'INGCO');
+        const dateRowBg = doesIngco ? '#ffc000' : '#bae6fd';
+        const { salesSum, collectionSum } = getRepDraftTotals();
+        const visit = dom.repVisitInput.value === '' ? '0' : String(toNonNegInt(dom.repVisitInput.value));
+        const newD = dom.repNewInput.value === '' ? '0' : String(toNonNegInt(dom.repNewInput.value));
+        const regD = dom.repRegInput.value === '' ? '0' : String(toNonNegInt(dom.repRegInput.value));
+        const km = dom.repKmInput.value === '' ? '0' : String(toNonNegInt(dom.repKmInput.value));
+        const area = dom.repAreaInput.value.trim() || '-';
+
+        const rowH = 36;
+        const totalRows = 2 + tags.length + 1 + 2 + tags.length + 1 + 5;
+        const pad = 16;
+        const height = totalRows * rowH + pad * 2;
 
         const canvas = document.createElement('canvas');
-        canvas.width = a4Width * scale;
-        canvas.height = a4Height * scale;
+        canvas.width = width * scale;
+        canvas.height = height * scale;
         const ctx = canvas.getContext('2d');
         ctx.scale(scale, scale);
 
         ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, a4Width, a4Height);
+        ctx.fillRect(0, 0, width, height);
 
-        const padX = 36;
-        const tableWidth = a4Width - padX * 2;
-        let y = 36;
+        const x0 = pad;
+        const w = width - pad * 2;
+        const half = w / 2;
+        let y = pad;
 
+        function drawFullRow(bg, text, fontStr, color, align = 'center') {
+          ctx.fillStyle = bg;
+          ctx.fillRect(x0, y, w, rowH);
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x0, y, w, rowH);
+          ctx.fillStyle = color;
+          ctx.font = fontStr;
+          ctx.textBaseline = 'middle';
+          ctx.textAlign = align;
+          const tx = align === 'center' ? x0 + w / 2 : x0 + 12;
+          ctx.fillText(String(text), tx, y + rowH / 2);
+          y += rowH;
+        }
+
+        function drawSplitRow(bg, leftTxt, rightTxt, leftColor, rightColor, bold = true) {
+          ctx.fillStyle = bg;
+          ctx.fillRect(x0, y, w, rowH);
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x0, y, half, rowH);
+          ctx.strokeRect(x0 + half, y, half, rowH);
+
+          ctx.textBaseline = 'middle';
+          ctx.font = bold ? '700 14px Inter, sans-serif' : '500 14px Inter, sans-serif';
+          ctx.fillStyle = leftColor;
+          ctx.textAlign = 'left';
+          ctx.fillText(String(leftTxt), x0 + 12, y + rowH / 2, half - 20);
+
+          ctx.fillStyle = rightColor;
+          ctx.textAlign = 'right';
+          ctx.fillText(String(rightTxt), x0 + w - 12, y + rowH / 2, half - 20);
+          y += rowH;
+        }
+
+        drawFullRow(dateRowBg, slashDate, '800 16px Inter, sans-serif', '#0f172a', 'center');
+        drawFullRow('#adb9ca', 'SALES', '800 14px Inter, sans-serif', '#0f172a', 'center');
+
+        tags.forEach((tag, i) => {
+          const val = toNonNegInt(state.repFormDraft.breakdown[tag]?.sales);
+          const bg = getRowColorForBrand(tag, i);
+          const fg = cleanTagName(tag) === 'DECAL' ? '#ffffff' : '#0f172a';
+          drawSplitRow(bg, tag, formatNum(val), fg, fg, true);
+        });
+
+        drawSplitRow('#ffffff', 'FULL AMOUNT', formatNum(salesSum), '#0f172a', '#dc2626', true);
+        drawFullRow('#adb9ca', 'COLLECTION', '800 14px Inter, sans-serif', '#0f172a', 'center');
+
+        tags.forEach((tag, i) => {
+          const val = toNonNegInt(state.repFormDraft.breakdown[tag]?.collection);
+          const bg = getRowColorForBrand(tag, i);
+          const fg = cleanTagName(tag) === 'DECAL' ? '#ffffff' : '#0f172a';
+          drawSplitRow(bg, tag, formatNum(val), fg, fg, true);
+        });
+
+        drawSplitRow('#ffffff', 'FULL AMOUNT', formatNum(collectionSum), '#0f172a', '#dc2626', true);
+        drawSplitRow('#b4c6e7', 'VISIT', visit, '#0f172a', '#0f172a', true);
+        drawSplitRow('#b4c6e7', 'NEW DEALER', newD, '#0f172a', '#0f172a', true);
+        drawSplitRow('#b4c6e7', 'REGITERED DEALER', regD, '#0f172a', '#0f172a', true);
+        drawSplitRow('#b4c6e7', 'KM', km, '#0f172a', '#0f172a', true);
+        drawSplitRow('#b4c6e7', 'AREA', area, '#0f172a', '#0f172a', true);
+
+        return canvas.toDataURL('image/png');
+      }
+
+      function downloadRepPng() {
+        const dataUrl = generateRepPngDataUrl();
+        const link = document.createElement('a');
+        link.download = `Rep_Report_${state.selectedDate}.png`;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('Rep PNG Photo Download විය!');
+      }
+
+      function generateA4PngDataUrl() {
+        const scale = 2;
+        const padX = 24;
+        const padY = 24;
+        const headerH = 44;
+        const rowH = 34;
         const stats = computeTotalsAndAnalysis(state.report.rows);
         const dotDate = formatDotDate(state.selectedDate);
-
-        const bannerH = 44;
-        ctx.fillStyle = '#0b5394';
-        ctx.fillRect(padX, y, tableWidth, bannerH);
-        ctx.strokeStyle = '#1e293b';
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(padX, y, tableWidth, bannerH);
-
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '800 18px Inter, system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(state.report.title || `${dotDate} ASM PRIYANTHA`, a4Width / 2, y + bannerH / 2);
-        y += bannerH;
-
-        const cols = [
-          { label: 'REP', width: tableWidth * 0.24, align: 'left' },
-          { label: 'SALES', width: tableWidth * 0.14, align: 'right' },
-          { label: 'COLLECTION', width: tableWidth * 0.15, align: 'right' },
-          { label: 'VISIT', width: tableWidth * 0.10, align: 'center' },
-          { label: 'NEW', width: tableWidth * 0.10, align: 'center' },
-          { label: 'Reg.', width: tableWidth * 0.10, align: 'center' },
-          { label: 'KM', width: tableWidth * 0.17, align: 'right' },
-        ];
-
-        const rowH = 34;
-
-        let x = padX;
-        cols.forEach((col) => {
-          ctx.fillStyle = '#9fc5e8';
-          ctx.fillRect(x, y, col.width, rowH);
-          ctx.strokeStyle = '#1e293b';
-          ctx.lineWidth = 1.2;
-          ctx.strokeRect(x, y, col.width, rowH);
-
-          ctx.fillStyle = '#0f172a';
-          ctx.font = '800 12px Inter, system-ui, sans-serif';
-          ctx.textBaseline = 'middle';
-          if (col.align === 'left') {
-            ctx.textAlign = 'left';
-            ctx.fillText(col.label, x + 8, y + rowH / 2);
-          } else if (col.align === 'right') {
-            ctx.textAlign = 'right';
-            ctx.fillText(col.label, x + col.width - 8, y + rowH / 2);
-          } else {
-            ctx.textAlign = 'center';
-            ctx.fillText(col.label, x + col.width / 2, y + rowH / 2);
-          }
-          x += col.width;
-        });
-        y += rowH;
-
-        state.report.rows.forEach((rawRow, idxRow) => {
-          const r = normalizeRow(rawRow, idxRow);
-          const repText = `${r.rep || '-'} (${r.brand === 'WADFOW' ? 'WAD' : 'ING'})`;
-
-          if (r.isLeave) {
-            const repColW = cols[0].width;
-            const restColW = tableWidth - repColW;
-            ctx.fillStyle = getTintBg(r);
-            ctx.fillRect(padX, y, repColW, rowH);
-            ctx.strokeStyle = '#1e293b';
-            ctx.lineWidth = 1.2;
-            ctx.strokeRect(padX, y, repColW, rowH);
-
-            ctx.fillStyle = '#fff1f2';
-            ctx.fillRect(padX + repColW, y, restColW, rowH);
-            ctx.strokeRect(padX + repColW, y, restColW, rowH);
-
-            ctx.fillStyle = '#0f172a';
-            ctx.font = '700 11.5px Inter, system-ui, sans-serif';
-            ctx.textAlign = 'left';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(repText, padX + 8, y + rowH / 2, repColW - 14);
-
-            ctx.fillStyle = '#be123c';
-            ctx.font = '800 12px Inter, system-ui, sans-serif';
-            ctx.textAlign = 'center';
-            const leaveMsg = r.leaveNote ? `LEAVE — ${r.leaveNote}` : 'LEAVE';
-            ctx.fillText(leaveMsg, padX + repColW + restColW / 2, y + rowH / 2, restColW - 16);
-
-            y += rowH;
-            return;
-          }
-
-          const vals = [
-            repText,
-            formatNum(r.sales),
-            formatNum(r.collection),
-            formatNum(r.visit),
-            r.newDealer > 0 ? formatNum(r.newDealer) : '-',
-            r.reg > 0 ? formatNum(r.reg) : '-',
-            formatNum(r.km),
-          ];
-
-          x = padX;
-          vals.forEach((val, idx) => {
-            const col = cols[idx];
-            const cellBg = idx === 0 ? getTintBg(r) : '#ffffff';
-            ctx.fillStyle = cellBg;
-            ctx.fillRect(x, y, col.width, rowH);
-            ctx.strokeStyle = '#1e293b';
-            ctx.lineWidth = 1.2;
-            ctx.strokeRect(x, y, col.width, rowH);
-
-            ctx.fillStyle = '#0f172a';
-            ctx.font = idx === 0 || idx === 6 ? '700 11.5px Inter, system-ui, sans-serif' : '500 12px Inter, system-ui, sans-serif';
-            ctx.textBaseline = 'middle';
-
-            if (col.align === 'left') {
-              ctx.textAlign = 'left';
-              ctx.fillText(String(val), x + 8, y + rowH / 2, col.width - 14);
-            } else if (col.align === 'right') {
-              ctx.textAlign = 'right';
-              ctx.fillText(String(val), x + col.width - 8, y + rowH / 2, col.width - 14);
-            } else {
-              ctx.textAlign = 'center';
-              ctx.fillText(String(val), x + col.width / 2, y + rowH / 2, col.width - 10);
-            }
-            x += col.width;
-          });
-          y += rowH;
-        });
-
-        const totalVals = [
-          'TOTAL',
-          formatNum(stats.totalSales),
-          formatNum(stats.totalCollection),
-          formatNum(stats.totalVisit),
-          formatNum(stats.totalNew),
-          formatNum(stats.totalReg),
-          formatNum(stats.totalKm),
-        ];
-
-        x = padX;
-        totalVals.forEach((val, idx) => {
-          const col = cols[idx];
-          ctx.fillStyle = '#76b852';
-          ctx.fillRect(x, y, col.width, rowH + 2);
-          ctx.strokeStyle = '#1e293b';
-          ctx.lineWidth = 1.4;
-          ctx.strokeRect(x, y, col.width, rowH + 2);
-
-          ctx.fillStyle = '#0f172a';
-          ctx.font = '800 12.5px Inter, system-ui, sans-serif';
-          ctx.textBaseline = 'middle';
-          if (col.align === 'left') {
-            ctx.textAlign = 'left';
-            ctx.fillText(val, x + 8, y + (rowH + 2) / 2);
-          } else if (col.align === 'right') {
-            ctx.textAlign = 'right';
-            ctx.fillText(val, x + col.width - 8, y + (rowH + 2) / 2, col.width - 12);
-          } else {
-            ctx.textAlign = 'center';
-            ctx.fillText(val, x + col.width / 2, y + (rowH + 2) / 2);
-          }
-          x += col.width;
-        });
-        y += rowH + 2;
-
         const s = state.report.asmSummary;
         const asmRows = [
-          ['ASM', s.asm || state.report.area || '-'],
+          ['ASM AREA', s.asm || state.report.area || '-'],
           ['REP', s.rep || '-'],
           ['SALES', s.sales || '-'],
           ['COLLECTION', s.collection || '-'],
           ['VISIT', s.visit || '-'],
           ['NEW DEALER', s.newDealer || '-'],
         ];
+        const remarkTxt = String(state.report.remark || '').trim();
+        if (remarkTxt) {
+          asmRows.push(['REMARK', remarkTxt]);
+        }
 
-        const labelColW = tableWidth * 0.24;
-        const valColW = tableWidth * 0.76;
+        const totalRowsCount = 1 + state.report.rows.length + 1 + asmRows.length;
+        const sheetWidth = 794;
+        const tableWidth = sheetWidth - padX * 2;
+        const sheetHeight = padY * 2 + headerH + totalRowsCount * rowH + 28;
 
-        asmRows.forEach(([label, val]) => {
-          ctx.fillStyle = '#c9c9c9';
-          ctx.fillRect(padX, y, labelColW, rowH);
+        const canvas = document.createElement('canvas');
+        canvas.width = sheetWidth * scale;
+        canvas.height = sheetHeight * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, sheetWidth, sheetHeight);
+
+        let y = padY;
+
+        ctx.fillStyle = '#0b5394';
+        ctx.fillRect(padX, y, tableWidth, headerH);
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(padX, y, tableWidth, headerH);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 18px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(state.report.title || `${dotDate} ASM REPORT`, sheetWidth / 2, y + headerH / 2);
+        y += headerH;
+
+        const cols = [
+          { label: 'REP', w: tableWidth * 0.24, align: 'left' },
+          { label: 'SALES', w: tableWidth * 0.14, align: 'right' },
+          { label: 'COLLECTION', w: tableWidth * 0.15, align: 'right' },
+          { label: 'VISIT', w: tableWidth * 0.10, align: 'center' },
+          { label: 'NEW', w: tableWidth * 0.10, align: 'center' },
+          { label: 'Reg.', w: tableWidth * 0.10, align: 'center' },
+          { label: 'KM', w: tableWidth * 0.17, align: 'right' },
+        ];
+
+        let x = padX;
+        cols.forEach((c) => {
+          ctx.fillStyle = '#9fc5e8';
+          ctx.fillRect(x, y, c.w, rowH);
           ctx.strokeStyle = '#1e293b';
-          ctx.lineWidth = 1.2;
-          ctx.strokeRect(padX, y, labelColW, rowH);
-
-          ctx.fillStyle = '#d9d9d9';
-          ctx.fillRect(padX + labelColW, y, valColW, rowH);
-          ctx.strokeRect(padX + labelColW, y, valColW, rowH);
-
+          ctx.strokeRect(x, y, c.w, rowH);
           ctx.fillStyle = '#0f172a';
-          ctx.font = '800 12px Inter, system-ui, sans-serif';
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(label, padX + 8, y + rowH / 2);
+          ctx.font = '800 12px Inter, sans-serif';
+          ctx.textAlign = c.align;
+          ctx.fillText(c.label, c.align === 'left' ? x + 8 : c.align === 'right' ? x + c.w - 8 : x + c.w / 2, y + rowH / 2);
+          x += c.w;
+        });
+        y += rowH;
 
-          ctx.font = '700 12px Inter, system-ui, sans-serif';
-          ctx.fillText(String(val), padX + labelColW + 10, y + rowH / 2, valColW - 20);
+        state.report.rows.forEach((rawRow, i) => {
+          const r = normalizeRow(rawRow, i);
+          x = padX;
+          if (r.isLeave) {
+            ctx.fillStyle = getTintBg(r);
+            ctx.fillRect(x, y, cols[0].w, rowH);
+            ctx.strokeRect(x, y, cols[0].w, rowH);
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '700 11.5px Inter, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(r.rep, x + 8, y + rowH / 2);
 
+            ctx.fillStyle = '#fff1f2';
+            ctx.fillRect(x + cols[0].w, y, tableWidth - cols[0].w, rowH);
+            ctx.strokeRect(x + cols[0].w, y, tableWidth - cols[0].w, rowH);
+            ctx.fillStyle = '#be123c';
+            ctx.textAlign = 'center';
+            ctx.fillText(`LEAVE${r.leaveNote ? ` — ${r.leaveNote}` : ''}`, x + cols[0].w + (tableWidth - cols[0].w) / 2, y + rowH / 2);
+          } else {
+            const vals = [r.rep, formatNum(r.sales), formatNum(r.collection), formatNum(r.visit), r.newDealer > 0 ? formatNum(r.newDealer) : '-', r.reg > 0 ? formatNum(r.reg) : '-', formatNum(r.km)];
+            vals.forEach((v, idx) => {
+              const c = cols[idx];
+              ctx.fillStyle = idx === 0 ? getTintBg(r) : '#ffffff';
+              ctx.fillRect(x, y, c.w, rowH);
+              ctx.strokeRect(x, y, c.w, rowH);
+              ctx.fillStyle = '#0f172a';
+              ctx.font = idx === 0 ? '700 11.5px Inter, sans-serif' : '500 12px Inter, sans-serif';
+              ctx.textAlign = c.align;
+              ctx.fillText(String(v), c.align === 'left' ? x + 8 : c.align === 'right' ? x + c.w - 8 : x + c.w / 2, y + rowH / 2, c.w - 12);
+              x += c.w;
+            });
+          }
           y += rowH;
         });
 
-        y += 18;
-        ctx.fillStyle = '#f8fafc';
-        ctx.fillRect(padX, y, tableWidth, 64);
-        ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(padX, y, tableWidth, 64);
-
-        const boxThird = tableWidth / 3;
-        const analysisItems = [
-          ['TOP REP (SALES)', stats.topRepLabel],
-          ['AVG SALES / VISIT', formatNum(stats.avgSalesPerVisit)],
-          ['LINES / LEAVE', `ING ${formatNum(stats.ingcoSales)} / WAD ${formatNum(stats.wadfowSales)} · L:${stats.leaveCount}`],
-        ];
-
-        analysisItems.forEach(([k, v], i) => {
-          const bx = padX + i * boxThird + 14;
-          ctx.fillStyle = '#475569';
-          ctx.font = '700 10px Inter, system-ui, sans-serif';
-          ctx.textAlign = 'left';
-          ctx.fillText(k, bx, y + 22);
-
+        x = padX;
+        const totVals = ['TOTAL', formatNum(stats.totalSales), formatNum(stats.totalCollection), formatNum(stats.totalVisit), formatNum(stats.totalNew), formatNum(stats.totalReg), formatNum(stats.totalKm)];
+        totVals.forEach((v, idx) => {
+          const c = cols[idx];
+          ctx.fillStyle = '#76b852';
+          ctx.fillRect(x, y, c.w, rowH);
+          ctx.strokeRect(x, y, c.w, rowH);
           ctx.fillStyle = '#0f172a';
-          ctx.font = '800 12.5px Inter, system-ui, sans-serif';
-          ctx.fillText(String(v), bx, y + 44, boxThird - 24);
+          ctx.font = '800 12px Inter, sans-serif';
+          ctx.textAlign = c.align;
+          ctx.fillText(v, c.align === 'left' ? x + 8 : c.align === 'right' ? x + c.w - 8 : x + c.w / 2, y + rowH / 2);
+          x += c.w;
+        });
+        y += rowH;
+
+        asmRows.forEach(([k, v]) => {
+          ctx.fillStyle = '#c9c9c9';
+          ctx.fillRect(padX, y, tableWidth * 0.24, rowH);
+          ctx.strokeRect(padX, y, tableWidth * 0.24, rowH);
+          ctx.fillStyle = '#d9d9d9';
+          ctx.fillRect(padX + tableWidth * 0.24, y, tableWidth * 0.76, rowH);
+          ctx.strokeRect(padX + tableWidth * 0.24, y, tableWidth * 0.76, rowH);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '800 12px Inter, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(k, padX + 8, y + rowH / 2);
+          ctx.font = '700 12px Inter, sans-serif';
+          ctx.fillText(String(v), padX + tableWidth * 0.24 + 10, y + rowH / 2);
+          y += rowH;
         });
 
+        y += 8;
         ctx.fillStyle = '#64748b';
-        ctx.font = '500 11px Inter, system-ui, sans-serif';
+        ctx.font = '500 11px Inter, sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText('Daily Field Summary Report · A4 Format', padX, a4Height - 32);
+        ctx.fillText('Daily Field Summary Report', padX, y + 8);
         ctx.textAlign = 'right';
-        ctx.fillText(`Date: ${dotDate} · Reps: ${state.report.rows.length}`, a4Width - padX, a4Height - 32);
+        ctx.fillText(`Date: ${dotDate} · Reps: ${state.report.rows.length}`, padX + tableWidth, y + 8);
 
         return canvas.toDataURL('image/png');
       }
 
       function downloadA4Png() {
-        try {
-          const dataUrl = generateA4PngDataUrl();
-          const link = document.createElement('a');
-          const safeTitle = (state.report.title || 'ASM_Report').replace(/[^a-zA-Z0-9._-]+/g, '_');
-          link.download = `${safeTitle}_${state.selectedDate}.png`;
-          link.href = dataUrl;
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          showToast('A4 PNG පින්තූරය Download විය!');
-        } catch (err) {
-          console.error('PNG export failed:', err);
-          showToast('PNG export කිරීමේදී දෝෂයක් ඇති විය.');
-        }
-      }
-
-      function dataUrlToBlob(dataUrl) {
-        const parts = dataUrl.split(',');
-        const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/png';
-        const bin = atob(parts[1]);
-        const arr = new Uint8Array(bin.length);
-        for (let k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
-        return new Blob([arr], { type: mime });
-      }
-
-      function buildWhatsAppCaption(extraLine) {
-        const stats = computeTotalsAndAnalysis(state.report.rows);
-        const dotDate = formatDotDate(state.selectedDate);
-        const s = state.report.asmSummary;
-        return [
-          `*${state.report.title || dotDate + ' ASM REPORT'}*`,
-          `Date: ${dotDate} | Area: ${s.asm || state.report.area || '-'}`,
-          `• TOTAL SALES: ${formatNum(stats.totalSales)} (INGCO: ${formatNum(stats.ingcoSales)} | WADFOW: ${formatNum(stats.wadfowSales)})`,
-          `• TOTAL COLLECTION: ${formatNum(stats.totalCollection)}`,
-          `• TOTAL VISIT: ${formatNum(stats.totalVisit)}`,
-          `• NEW / Reg.: ${formatNum(stats.totalNew)} / ${formatNum(stats.totalReg)}`,
-          `• TOTAL KM: ${formatNum(stats.totalKm)}`,
-          `• LEAVE (${stats.leaveCount}): ${stats.leaveListText}`,
-          s.rep ? `• Focus REP: ${s.rep}` : '',
-          s.newDealer ? `• NEW DEALER: ${s.newDealer}` : '',
-          extraLine || '',
-        ]
-          .filter(Boolean)
-          .join('\n');
-      }
-
-      async function sendReportToWhatsApp() {
-        let dataUrl;
-        try {
-          dataUrl = generateA4PngDataUrl();
-        } catch (err) {
-          console.error('PNG export failed:', err);
-          showToast('PNG export කිරීමේදී දෝෂයක් ඇති විය.');
-          return;
-        }
-        const blob = dataUrlToBlob(dataUrl);
-        const safeTitle = (state.report.title || 'ASM_Report').replace(/[^a-zA-Z0-9._-]+/g, '_');
-        const fileName = `${safeTitle}_${state.selectedDate}.png`;
-        const file = new File([blob], fileName, { type: 'image/png' });
-
-        // 1) Phone / modern browsers: native share sheet WITH the PNG attached -> pick WhatsApp
-        try {
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({
-              files: [file],
-              title: state.report.title || 'ASM Report',
-              text: buildWhatsAppCaption(''),
-            });
-            showToast('Share sheet එකෙන් WhatsApp තෝරන්න - PNG එක ඇමුණුම්ව ඇත.');
-            return;
-          }
-        } catch (err) {
-          if (err && err.name === 'AbortError') return; // user closed the share sheet
-          console.warn('Native share failed, using fallback:', err);
-        }
-
-        // 2) Fallback (desktop): download PNG, copy it to clipboard, open WhatsApp with the text
+        const dataUrl = generateA4PngDataUrl();
         const link = document.createElement('a');
-        link.download = fileName;
+        link.download = `ASM_Report_${state.selectedDate}.png`;
         link.href = dataUrl;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-
-        let copied = false;
-        try {
-          if (navigator.clipboard && window.ClipboardItem) {
-            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-            copied = true;
-          }
-        } catch (err) {
-          console.warn('Clipboard image copy failed:', err);
-        }
-
-        const caption = buildWhatsAppCaption(
-          copied
-            ? '_A4 PNG copied - paste it here (Ctrl+V) before sending._'
-            : '_A4 PNG file downloaded - please attach it to this chat._'
-        );
-        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(caption)}`, '_blank', 'noopener,noreferrer');
-        showToast(
-          copied
-            ? 'PNG එක Copy විය. WhatsApp chat එකේ Ctrl+V කර paste කරන්න.'
-            : 'PNG එක Download විය. WhatsApp chat එකට attach කරන්න.'
-        );
+        showToast('A4 PNG Download විය!');
       }
 
-      function showImageOverlay(dataUrl, fileName) {
-        const old = document.getElementById('png-overlay');
-        if (old) old.remove();
-        const wrap = document.createElement('div');
-        wrap.id = 'png-overlay';
-        wrap.style.cssText = 'position:fixed;inset:0;z-index:100;background:rgba(2,6,23,.92);overflow:auto;padding:16px;display:flex;flex-direction:column;align-items:center;gap:12px;';
-        const msg = document.createElement('p');
-        msg.style.cssText = 'color:#fff;font:600 13px/1.5 Inter,system-ui,sans-serif;text-align:center;max-width:520px;margin:0;';
-        msg.textContent = 'පින්තූරය long-press කර (Phone) හෝ right-click කර (Laptop) "Copy image" / "Share" තෝරන්න.';
-        const img = document.createElement('img');
-        img.src = dataUrl;
-        img.alt = 'ASM Report A4 PNG';
-        img.style.cssText = 'max-width:100%;width:520px;height:auto;background:#fff;border-radius:8px;';
-        const row = document.createElement('div');
-        row.style.cssText = 'display:flex;gap:10px;';
-        const dl = document.createElement('a');
-        dl.href = dataUrl;
-        dl.download = fileName || 'ASM_Report.png';
-        dl.textContent = 'Download';
-        dl.style.cssText = 'background:#4f46e5;color:#fff;padding:10px 18px;border-radius:12px;font:700 13px Inter,system-ui,sans-serif;text-decoration:none;';
-        const close = document.createElement('button');
-        close.type = 'button';
-        close.textContent = 'Close';
-        close.style.cssText = 'background:#e2e8f0;color:#0f172a;padding:10px 18px;border-radius:12px;font:700 13px Inter,system-ui,sans-serif;border:0;cursor:pointer;';
-        close.addEventListener('click', () => wrap.remove());
-        row.appendChild(dl);
-        row.appendChild(close);
-        wrap.appendChild(msg);
-        wrap.appendChild(img);
-        wrap.appendChild(row);
-        document.body.appendChild(wrap);
-      }
-
-      async function copyReportPng() {
-        let dataUrl;
-        try {
-          dataUrl = generateA4PngDataUrl();
-        } catch (err) {
-          console.error('PNG export failed:', err);
-          showToast('PNG export කිරීමේදී දෝෂයක් ඇති විය.');
+      function connectSupabase(url, key) {
+        const u = String(url || '').trim();
+        const k = String(key || '').trim();
+        if (!u || !k) {
+          state.supabase.url = '';
+          state.supabase.anonKey = '';
+          state.supabase.connected = false;
+          saveSupabaseConfig();
+          stopAutoSyncLoop();
+          updateSyncBadge();
+          showToast('Local Mode වෙත මාරු විය.');
           return;
         }
-        const blob = dataUrlToBlob(dataUrl);
-        try {
-          if (navigator.clipboard && window.ClipboardItem) {
-            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-            showToast('✅ PNG පින්තූරය Copy විය! WhatsApp chat එකේ Paste කරන්න.');
-            return;
-          }
-        } catch (err) {
-          console.warn('Clipboard image copy failed:', err);
-        }
-        const safeTitle = (state.report.title || 'ASM_Report').replace(/[^a-zA-Z0-9._-]+/g, '_');
-        showImageOverlay(dataUrl, `${safeTitle}_${state.selectedDate}.png`);
-        showToast('Auto-copy කළ නොහැක. පින්තූරය long-press කර Copy / Share කරන්න.');
-      }
-
-      async function copyReportText() {
-        const text = buildWhatsAppCaption('');
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(text);
-            showToast('✅ සාරාංශ Text එක Copy විය! WhatsApp එකේ Paste කරන්න.');
-            return;
-          }
-        } catch (err) {
-          console.warn('Clipboard text copy failed:', err);
-        }
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        let ok = false;
-        try { ok = document.execCommand('copy'); } catch (e) {}
-        document.body.removeChild(ta);
-        showToast(ok ? '✅ සාරාංශ Text එක Copy විය!' : 'Text Copy කළ නොහැකි විය.');
+        state.supabase.url = u;
+        state.supabase.anonKey = k;
+        state.supabase.connected = true;
+        saveSupabaseConfig();
+        updateSyncBadge();
+        startAutoSyncLoop();
+        loadDateReportWithSync(state.selectedDate, true, false);
       }
 
       function bindEvents() {
         dom.toastClose.addEventListener('click', hideToast);
 
-        const handleThemeSwitch = () => applyTheme(state.theme === 'dark' ? 'light' : 'dark');
-        dom.entryThemeToggle.addEventListener('click', handleThemeSwitch);
-        dom.appThemeToggle.addEventListener('click', handleThemeSwitch);
-        dom.appThemeToggleMobile.addEventListener('click', handleThemeSwitch);
+        const toggleTheme = () => applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+        dom.entryThemeToggle.addEventListener('click', toggleTheme);
+        dom.appThemeToggle.addEventListener('click', toggleTheme);
+        dom.appThemeToggleMobile.addEventListener('click', toggleTheme);
 
-        // Passcode Gate Login
-        dom.passcodeLoginForm.addEventListener('submit', (e) => {
+        dom.passcodeLoginForm.addEventListener('submit', async (e) => {
           e.preventDefault();
+          if (state.supabase.url && state.supabase.anonKey) {
+            state.supabase.connected = true;
+            await pullPasscodesFromSupabase();
+          }
           const entered = String(dom.accessPasscodeInput.value || '').trim();
-          if (entered === state.passcodes.asm) {
+          if (entered === String(state.passcodes.asm).trim()) {
             state.role = 'asm';
-            dom.passcodeErrorMsg.classList.add('hidden');
-            dom.accessPasscodeInput.value = '';
-            loadDateReportWithSync(state.selectedDate, false, false);
-            startAutoSyncLoop();
-            showToast('Area Manager View විවෘත විය.');
-          } else if (entered === state.passcodes.rep) {
+          } else if (entered === String(state.passcodes.rep).trim()) {
             state.role = 'rep';
-            dom.passcodeErrorMsg.classList.add('hidden');
-            dom.accessPasscodeInput.value = '';
-            loadDateReportWithSync(state.selectedDate, false, false);
-            startAutoSyncLoop();
-            showToast('Rep View විවෘත විය.');
           } else {
             dom.passcodeErrorMsg.classList.remove('hidden');
+            return;
           }
-        });
-
-        // Lock / Log Out
-        dom.switchRoleBtn.addEventListener('click', () => {
-          state.role = null;
-          stopAutoSyncLoop();
           dom.passcodeErrorMsg.classList.add('hidden');
           dom.accessPasscodeInput.value = '';
-          renderAll();
-          showToast('System Lock කරන ලදී.');
-        });
-
-        // Refresh / Sync current date
-        dom.refreshLiveBtn.addEventListener('click', () => {
-          loadDateReportWithSync(state.selectedDate, true, false);
-        });
-
-        // Calendar Date Picker
-        dom.reportDatePicker.addEventListener('change', (e) => {
-          const val = e.target.value;
-          if (!val) return;
-          loadDateReportWithSync(val, true, false);
-        });
-
-        // When user switches back to the browser tab, pull latest cloud data
-        document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible' && state.role && state.supabase.connected) {
-            loadDateReportWithSync(state.selectedDate, false, true);
-          }
-        });
-
-        // Area Manager Passcode Changer
-        dom.passcodeChangeForm.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const nextRep = String(dom.newRepPasscodeInput.value || '').trim();
-          const nextAsm = String(dom.newAsmPasscodeInput.value || '').trim();
-          if (!nextRep || !nextAsm) {
-            showToast('Rep සහ Area Manager Passcode දෙකම ඇතුළත් කරන්න.');
-            return;
-          }
-          state.passcodes.rep = nextRep;
-          state.passcodes.asm = nextAsm;
-          savePasscodes();
-          showToast('Passcodes සාර්ථකව යාවත්කාලීන කරන ලදී!');
-        });
-
-        // Supabase Live Sync Connect (shared by Area Manager panel and Rep panel)
-        function connectSupabase(urlRaw, keyRaw) {
-          const url = String(urlRaw || '').trim();
-          const key = String(keyRaw || '').trim();
-          if (!url || !key) {
-            state.supabase.url = '';
-            state.supabase.anonKey = '';
-            state.supabase.connected = false;
-            saveSupabaseConfig();
-            stopAutoSyncLoop();
-            updateSyncBadge();
-            showToast('Local Storage Mode වෙත මාරු විය.');
-            return;
-          }
-          state.supabase.url = url;
-          state.supabase.anonKey = key;
-          state.supabase.connected = true;
-          saveSupabaseConfig();
-          updateSyncBadge();
-          fillSupabaseInputs();
+          stopLoginScreenPasscodeSync();
+          await loadDateReportWithSync(state.selectedDate, false, false);
           startAutoSyncLoop();
-          // Pull first so connecting from a new device never overwrites existing cloud data with an empty report
-          pullReportFromSupabase(state.selectedDate).then(async (remote) => {
-            if (remote) {
-              state.report = remote;
-              state.lastSyncedJson = JSON.stringify(remote);
-              saveLocalReportForDate();
-              renderAll();
-              showToast('Supabase Live Sync සම්බන්ධ විය! Cloud data load විය.');
-              return;
-            }
-            const ok = await pushReportToSupabase(state.selectedDate, state.report);
-            showToast(ok ? 'Supabase Live Sync සම්බන්ධ විය!' : 'Supabase URL/Key පරීක්ෂා කරන්න; Local Mode active. [' + lastSupabaseError + ']');
-          });
-        }
+        });
+
+
 
         dom.connectSupabaseBtn.addEventListener('click', () => {
           connectSupabase(dom.supabaseUrlInput.value, dom.supabaseKeyInput.value);
         });
-        dom.repConnectSupabaseBtn.addEventListener('click', () => {
-          connectSupabase(dom.repSupabaseUrlInput.value, dom.repSupabaseKeyInput.value);
-        });
-        dom.repSupabaseKeyShow.addEventListener('change', (e) => {
-          dom.repSupabaseKeyInput.type = e.target.checked ? 'text' : 'password';
-        });
 
-        // Rep numeric fields default to 0; select the 0 on focus so typing replaces it
-        [dom.repSalesInput, dom.repCollectionInput, dom.repVisitInput, dom.repNewInput, dom.repRegInput, dom.repKmInput].forEach((el) => {
-          el.addEventListener('focus', () => { setTimeout(() => { try { el.select(); } catch (e) {} }, 0); });
+        dom.switchRoleBtn.addEventListener('click', () => {
+          state.role = null;
+          stopAutoSyncLoop();
+          renderAll();
+          startLoginScreenPasscodeSync();
         });
 
-        // Rep Leave Checkbox toggle
-        dom.repLeaveCheckbox.addEventListener('change', syncRepLeaveUi);
+        dom.refreshLiveBtn.addEventListener('click', () => loadDateReportWithSync(state.selectedDate, true, false));
+        dom.reportDatePicker.addEventListener('change', (e) => {
+          if (e.target.value) {
+            const prevDot = formatDotDate(state.selectedDate);
+            const nextDot = formatDotDate(e.target.value);
+            const currentTitle = String(state.report.title || '').trim();
+            if (!currentTitle || currentTitle === `${prevDot} ASM REPORT` || currentTitle.startsWith(`${prevDot} `)) {
+              state.report.title = `${nextDot} ASM REPORT`;
+              dom.asmTitleInput.value = state.report.title;
+              persistCurrentReport();
+            }
+            loadDateReportWithSync(e.target.value, true, false);
+          }
+        });
 
-        // Rep Entry Form
+        dom.passcodeChangeForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const r = String(dom.newRepPasscodeInput.value || '').trim();
+          const a = String(dom.newAsmPasscodeInput.value || '').trim();
+          if (!r || !a) return showToast('Passcode දෙකම ඇතුළත් කරන්න.');
+          state.passcodes.rep = r;
+          state.passcodes.asm = a;
+          try {
+            localStorage.setItem(PASSCODES_KEY, JSON.stringify(state.passcodes));
+          } catch (err) {}
+          if (state.supabase.connected && state.supabase.url && state.supabase.anonKey) {
+            const baseUrl = state.supabase.url.replace(/\/+$/, '');
+            const headers = {
+              apikey: state.supabase.anonKey,
+              Authorization: `Bearer ${state.supabase.anonKey}`,
+              'Content-Type': 'application/json',
+              Prefer: 'return=minimal',
+            };
+            const payload = {
+              rep_passcode: state.passcodes.rep,
+              asm_passcode: state.passcodes.asm,
+              updated_at: new Date().toISOString(),
+            };
+            try {
+              let res = await fetch(`${baseUrl}/rest/v1/app_passcodes?id=eq.default`, {
+                method: 'PATCH',
+                headers,
+                body: JSON.stringify(payload),
+              });
+              if (!res.ok) {
+                res = await fetch(`${baseUrl}/rest/v1/app_passcodes`, {
+                  method: 'POST',
+                  headers: {
+                    ...headers,
+                    Prefer: 'resolution=merge-duplicates,return=minimal',
+                  },
+                  body: JSON.stringify([{ id: 'default', ...payload }]),
+                });
+              }
+              if (res.ok) {
+                showToast('REP & ASM Passcodes Database එකේ Save විය!');
+              } else {
+                const errText = await res.text().catch(() => '');
+                showToast(`Local Save විය (DB status ${res.status}: ${errText.slice(0, 80)}).`);
+              }
+            } catch (err) {
+              showToast(`Local Save විය (Network error: ${err.message || err}).`);
+            }
+          } else {
+            showToast('Passcodes සුරකින ලදී!');
+          }
+        });
+
+        dom.repAddCustomTagBtn.addEventListener('click', () => {
+          const tag = cleanTagName(dom.repCustomTagInput.value);
+          if (!tag) return;
+          if (!state.repFormDraft.availableTags.includes(tag)) state.repFormDraft.availableTags.push(tag);
+          if (!state.repFormDraft.selectedTags.includes(tag)) state.repFormDraft.selectedTags.push(tag);
+          if (!state.repFormDraft.breakdown[tag]) state.repFormDraft.breakdown[tag] = { sales: '', collection: '' };
+          dom.repCustomTagInput.value = '';
+          saveRepPhoneTags();
+          renderRepBrandTaggingUi();
+        });
+
+        dom.repBrandTagsContainer.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-toggle-tag]');
+          if (!btn) return;
+          const tag = cleanTagName(btn.getAttribute('data-toggle-tag'));
+          if (state.repFormDraft.selectedTags.includes(tag)) {
+            if (state.repFormDraft.selectedTags.length === 1) return showToast('අවම වශයෙන් එක් Brand එකක් තිබිය යුතුය.');
+            state.repFormDraft.selectedTags = state.repFormDraft.selectedTags.filter((t) => t !== tag);
+          } else {
+            state.repFormDraft.selectedTags.push(tag);
+            if (!state.repFormDraft.breakdown[tag]) state.repFormDraft.breakdown[tag] = { sales: '', collection: '' };
+          }
+          saveRepPhoneTags();
+          renderRepBrandTaggingUi();
+        });
+
+        dom.repBrandBreakdownTbody.addEventListener('input', (e) => {
+          const input = e.target.closest('.rep-breakdown-input');
+          if (!input) return;
+          const tag = cleanTagName(input.getAttribute('data-breakdown-tag'));
+          const field = input.getAttribute('data-breakdown-field');
+          if (!state.repFormDraft.breakdown[tag]) state.repFormDraft.breakdown[tag] = { sales: '', collection: '' };
+          state.repFormDraft.breakdown[tag][field] = input.value;
+          const { salesSum, collectionSum } = getRepDraftTotals();
+          dom.repTaggedTotalsPill.textContent = `Sales: ${formatNum(salesSum)} · Collection: ${formatNum(collectionSum)}`;
+          updateRepGeneratedReportText();
+        });
+
+        [dom.repVisitInput, dom.repNewInput, dom.repRegInput, dom.repKmInput, dom.repAreaInput, dom.repLeaveNoteInput].forEach((el) => {
+          el.addEventListener('input', updateRepGeneratedReportText);
+        });
+        dom.repLeaveCheckbox.addEventListener('change', () => {
+          const isLeave = dom.repLeaveCheckbox.checked;
+          dom.repLeaveNoteWrapper.classList.toggle('hidden', !isLeave);
+          dom.repNumericFields.classList.toggle('opacity-45', isLeave);
+          dom.repNumericFields.classList.toggle('pointer-events-none', isLeave);
+          updateRepGeneratedReportText();
+        });
+        dom.repReportFormatSelect.addEventListener('change', updateRepGeneratedReportText);
+
+        dom.copyRepReportBtn.addEventListener('click', () => copyTextToClipboard(dom.repGeneratedReportText.value, 'Rep Report Text Copy විය!'));
+        dom.copyRepTableBtn.addEventListener('click', () => copyTextToClipboard(dom.repGeneratedReportText.value, 'Rep Table Copy විය!'));
+        dom.copyAsmTableBtn.addEventListener('click', () => copyTextToClipboard(getAsmTableCopyText(), 'ASM Table Copy විය!'));
+
         dom.repEntryForm.addEventListener('submit', (e) => {
           e.preventDefault();
-          const customName = dom.repCustomName.value.trim();
           const selectedId = dom.repNameSelect.value;
-          const brand = normalizeBrand(dom.repBrandSelect.value);
           const isLeave = dom.repLeaveCheckbox.checked;
           const leaveNote = isLeave ? dom.repLeaveNoteInput.value.trim() : '';
+          const area = dom.repAreaInput.value.trim();
 
-          const sales = isLeave ? 0 : toNonNegInt(dom.repSalesInput.value);
-          const collection = isLeave ? 0 : toNonNegInt(dom.repCollectionInput.value);
+          const activeTags = [...state.repFormDraft.selectedTags];
+          saveRepPhoneTags();
+
+          const cleanBreakdown = {};
+          activeTags.forEach((t) => {
+            cleanBreakdown[t] = {
+              sales: isLeave ? 0 : toNonNegInt(state.repFormDraft.breakdown[t]?.sales),
+              collection: isLeave ? 0 : toNonNegInt(state.repFormDraft.breakdown[t]?.collection),
+            };
+          });
+          const totalSales = isLeave ? 0 : activeTags.reduce((s, t) => s + cleanBreakdown[t].sales, 0);
+          const totalCollection = isLeave ? 0 : activeTags.reduce((s, t) => s + cleanBreakdown[t].collection, 0);
+
           const visit = isLeave ? 0 : toNonNegInt(dom.repVisitInput.value);
           const newDealer = isLeave ? 0 : toNonNegInt(dom.repNewInput.value);
           const reg = isLeave ? 0 : toNonNegInt(dom.repRegInput.value);
           const km = isLeave ? 0 : toNonNegInt(dom.repKmInput.value);
 
-          if (customName) {
-            state.report.rows.push(
-              normalizeRow(
-                {
-                  id: 'rep-' + Date.now(),
-                  rep: customName.toUpperCase(),
-                  brand,
-                  isLeave,
-                  leaveNote,
-                  rowTint: isLeave ? 'leave' : brand === 'WADFOW' ? 'blue' : 'yellow',
-                  sales,
-                  collection,
-                  visit,
-                  newDealer,
-                  reg,
-                  km,
-                },
-                state.report.rows.length
-              )
-            );
-            dom.repCustomName.value = '';
-          } else {
-            const idx = state.report.rows.findIndex((r) => r.id === selectedId);
-            if (idx !== -1) {
-              const existing = state.report.rows[idx];
-              state.report.rows[idx] = normalizeRow(
-                {
-                  ...existing,
-                  brand,
-                  isLeave,
-                  leaveNote,
-                  rowTint: isLeave ? 'leave' : existing.rowTint === 'leave' ? 'yellow' : existing.rowTint,
-                  sales,
-                  collection,
-                  visit,
-                  newDealer,
-                  reg,
-                  km,
-                },
-                idx
-              );
-            }
+          if (!selectedId) {
+            return showToast('කරුණාකර ASM ලැයිස්තුවෙන් ඔබේ Rep නම තෝරන්න (අලුත් Rep එක් කළ හැක්කේ ASM ට පමණි).');
           }
 
-          const savedDate = state.selectedDate;
-          const pushPromise = persistCurrentReport();
-          dom.repEntryForm.reset();
-          dom.repBrandSelect.value = 'INGCO';
-          dom.repLeaveCheckbox.checked = false;
-          syncRepLeaveUi();
-          renderRepSelectAndPreview();
-          // Refresh the Area Manager's editable REP table after a REP submits data.
-          renderAsmEditorInputs();
+          const idx = state.report.rows.findIndex((r) => r.id === selectedId);
+          if (idx !== -1) {
+            const ex = state.report.rows[idx];
+            state.report.rows[idx] = normalizeRow({
+              ...ex,
+              area,
+              brand: activeTags[0] || ex.brand,
+              tags: activeTags,
+              brandBreakdown: cleanBreakdown,
+              isLeave,
+              leaveNote,
+              sales: totalSales,
+              collection: totalCollection,
+              visit,
+              newDealer,
+              reg,
+              km,
+            }, idx);
+          }
+
+          persistCurrentReport();
+          renderRepSelect();
           renderAnalysisAndA4Sheet();
-          showToast('Save වෙමින්...');
-          pushPromise.then((ok) => {
-            if (ok === null) showToast('Rep දත්ත Save විය (Local Mode - Cloud එකට ගියේ නැහැ).');
-            else if (ok) showToast('✅ ' + formatDotDate(savedDate) + ' දිනට Save වී Cloud එකට Sync විය!');
-            else showToast('❌ Cloud එකට Sync වුණේ නැහැ! [' + lastSupabaseError + ']');
-          });
+          showToast(state.supabase.connected ? 'Save වී Supabase Live Sync විය!' : 'Rep දත්ත Save විය!');
         });
 
-        // ASM Header & Fillable Block Inputs
         dom.asmTitleInput.addEventListener('input', (e) => {
           state.report.title = e.target.value;
-          dom.workspaceTitleBanner.textContent = state.report.title;
+          persistCurrentReport();
+          renderAnalysisAndA4Sheet();
+        });
+        dom.asmAreaInput.addEventListener('input', (e) => {
+          state.report.area = e.target.value;
+          state.report.asmSummary.asm = e.target.value;
+          dom.asmFieldAsm.value = e.target.value;
           persistCurrentReport();
           renderAnalysisAndA4Sheet();
         });
 
-        dom.asmAreaInput.addEventListener('input', (e) => {
-          state.report.area = e.target.value;
-          persistCurrentReport();
-        });
-
-        const asmSummaryBindings = [
+        [
           [dom.asmFieldAsm, 'asm'],
           [dom.asmFieldRep, 'rep'],
           [dom.asmFieldSales, 'sales'],
           [dom.asmFieldCollection, 'collection'],
           [dom.asmFieldVisit, 'visit'],
           [dom.asmFieldNewDealer, 'newDealer'],
-        ];
-
-        asmSummaryBindings.forEach(([inputEl, key]) => {
-          inputEl.addEventListener('input', (e) => {
-            state.report.asmSummary[key] = e.target.value;
+        ].forEach(([el, k]) => {
+          el.addEventListener('input', (e) => {
+            state.report.asmSummary[k] = e.target.value;
+            if (k === 'asm') {
+              state.report.area = e.target.value;
+              dom.asmAreaInput.value = e.target.value;
+            }
             persistCurrentReport();
             renderAnalysisAndA4Sheet();
           });
         });
 
-        // ASM Row edits, brand/tint changes, leave toggle & delete via delegation
-        dom.asmRowsEditor.addEventListener('input', (e) => {
-          const target = e.target;
-          if (!target.classList.contains('asm-row-input')) return;
-          const rowId = target.getAttribute('data-row-id');
-          const field = target.getAttribute('data-field');
-          const row = state.report.rows.find((r) => r.id === rowId);
-          if (!row || !field) return;
+        dom.asmFieldRemark.addEventListener('input', (e) => {
+          state.report.remark = e.target.value;
+          persistCurrentReport();
+          renderAnalysisAndA4Sheet();
+        });
 
-          if (field === 'rep' || field === 'leaveNote') {
-            row[field] = target.value;
-          } else {
-            row[field] = toNonNegInt(target.value);
-          }
+        dom.asmRowsEditor.addEventListener('input', (e) => {
+          const t = e.target;
+          if (!t.classList.contains('asm-row-input')) return;
+          const row = state.report.rows.find((r) => r.id === t.getAttribute('data-row-id'));
+          const field = t.getAttribute('data-field');
+          if (!row || !field) return;
+          row[field] = field === 'rep' || field === 'leaveNote' ? t.value : toNonNegInt(t.value);
           persistCurrentReport();
           renderAnalysisAndA4Sheet();
         });
 
         dom.asmRowsEditor.addEventListener('change', (e) => {
-          const target = e.target;
-          const rowId = target.getAttribute('data-row-id');
-          const field = target.getAttribute('data-field');
-          const row = state.report.rows.find((r) => r.id === rowId);
+          const t = e.target;
+          const row = state.report.rows.find((r) => r.id === t.getAttribute('data-row-id'));
+          const field = t.getAttribute('data-field');
           if (!row || !field) return;
-
-          if (target.classList.contains('asm-row-checkbox') && field === 'isLeave') {
-            row.isLeave = target.checked;
-            if (row.isLeave) {
-              row.sales = 0;
-              row.collection = 0;
-              row.visit = 0;
-              row.newDealer = 0;
-              row.reg = 0;
-              row.km = 0;
-              row.rowTint = 'leave';
-            } else if (row.rowTint === 'leave') {
-              row.rowTint = 'none';
-            }
+          if (t.classList.contains('asm-row-checkbox') && field === 'isLeave') {
+            row.isLeave = t.checked;
             persistCurrentReport();
             renderAsmEditorInputs();
             renderAnalysisAndA4Sheet();
-            return;
-          }
-
-          if (target.classList.contains('asm-row-select')) {
-            if (field === 'brand') {
-              row.brand = normalizeBrand(target.value);
-            } else if (field === 'rowTint') {
-              row.rowTint = target.value;
-            }
+          } else if (t.classList.contains('asm-row-select') && field === 'rowTint') {
+            row.rowTint = t.value;
             persistCurrentReport();
             renderAnalysisAndA4Sheet();
           }
         });
 
         dom.asmRowsEditor.addEventListener('click', (e) => {
-          const delBtn = e.target.closest('button[data-delete-row]');
-          if (!delBtn) return;
-          const rowId = delBtn.getAttribute('data-delete-row');
-          state.report.rows = state.report.rows.filter((r) => r.id !== rowId);
+          const del = e.target.closest('button[data-delete-row]');
+          if (!del) return;
+          state.report.rows = state.report.rows.filter((r) => r.id !== del.getAttribute('data-delete-row'));
           persistCurrentReport();
           renderAsmEditorInputs();
           renderAnalysisAndA4Sheet();
-          showToast('Rep ඉවත් කරන ලදී.');
         });
 
         dom.addRepRowBtn.addEventListener('click', () => {
-          state.report.rows.push(
-            normalizeRow(
-              {
-                id: 'rep-' + Date.now(),
-                rep: 'NEW REP',
-                brand: 'INGCO',
-                isLeave: false,
-                leaveNote: '',
-                rowTint: 'none',
-                sales: 0,
-                collection: 0,
-                visit: 0,
-                newDealer: 0,
-                reg: 0,
-                km: 0,
-              },
-              state.report.rows.length
-            )
-          );
+          state.report.rows.push(normalizeRow({ id: 'rep-' + Date.now(), rep: 'NEW REP', brand: 'INGCO', sales: 0, collection: 0, visit: 0, newDealer: 0, reg: 0, km: 0 }, state.report.rows.length));
           persistCurrentReport();
           renderAsmEditorInputs();
           renderAnalysisAndA4Sheet();
-          showToast('අලුත් Rep එක් කරන ලදී.');
         });
 
-        dom.resetSampleBtn.addEventListener('click', () => {
-          state.report = createDefaultDayReport(state.selectedDate);
+        dom.clearAllBtn.addEventListener('click', () => {
+          state.report = createEmptyDayReport(state.selectedDate);
           persistCurrentReport();
           renderAsmEditorInputs();
           renderAnalysisAndA4Sheet();
-          showToast('Sample දත්ත නැවත සකස් කරන ලදී.');
+          showToast('සියලු දත්ත හිස් කරන ලදී.');
         });
 
+        dom.copyRepPngBtn.addEventListener('click', () => copyPngDataUrlToClipboard(generateRepPngDataUrl(), `Rep_Report_${state.selectedDate}.png`));
+        dom.downloadRepPngBtn.addEventListener('click', downloadRepPng);
+        dom.copyAsmPngBtn.addEventListener('click', () => copyPngDataUrlToClipboard(generateA4PngDataUrl(), `ASM_Report_${state.selectedDate}.png`));
         dom.downloadPngBtn.addEventListener('click', downloadA4Png);
-        dom.sendWhatsappBtn.addEventListener('click', sendReportToWhatsApp);
-        document.getElementById('copy-png-btn').addEventListener('click', copyReportPng);
-        document.getElementById('copy-text-btn').addEventListener('click', copyReportText);
+        dom.sendWhatsappBtn.addEventListener('click', () => {
+          downloadA4Png();
+          window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(getAsmTableCopyText())}`, '_blank', 'noopener,noreferrer');
+        });
+
+        dom.saveAsmReportBtn.addEventListener('click', async () => {
+          state.report.title = dom.asmTitleInput.value;
+          state.report.area = dom.asmAreaInput.value;
+          state.report.asmSummary.asm = dom.asmFieldAsm.value;
+          state.report.asmSummary.rep = dom.asmFieldRep.value;
+          state.report.asmSummary.sales = dom.asmFieldSales.value;
+          state.report.asmSummary.collection = dom.asmFieldCollection.value;
+          state.report.asmSummary.visit = dom.asmFieldVisit.value;
+          state.report.asmSummary.newDealer = dom.asmFieldNewDealer.value;
+          state.report.remark = dom.asmFieldRemark.value;
+
+          saveLocalReportForDate();
+          if (state.supabase.connected && state.supabase.url && state.supabase.anonKey) {
+            const ok = await pushReportToSupabase(state.selectedDate, state.report);
+            showToast(ok ? 'Report එක Database එකේ Save විය!' : 'Local Save විය (Database sync පරීක්ෂා කරන්න).');
+          } else {
+            showToast('Report එක Local Storage එකේ Save විය!');
+          }
+        });
+      }
+
+      function isOlderThanDays(isoDateStr, days = 30) {
+        const parts = String(isoDateStr || '').split('-');
+        if (parts.length !== 3) return false;
+        const y = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10) - 1;
+        const d = parseInt(parts[2], 10);
+        const reportTime = new Date(y, m, d).getTime();
+        if (Number.isNaN(reportTime)) return false;
+
+        const now = new Date();
+        const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const cutoffTime = todayMidnight - days * 24 * 60 * 60 * 1000;
+        return reportTime < cutoffTime;
+      }
+
+      function cleanupOldLocalReports(days = 30) {
+        try {
+          const keysToRemove = [];
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith(STORAGE_PREFIX)) {
+              const datePart = k.slice(STORAGE_PREFIX.length);
+              if (isOlderThanDays(datePart, days)) {
+                keysToRemove.push(k);
+              }
+            }
+          }
+          keysToRemove.forEach((k) => localStorage.removeItem(k));
+        } catch (err) {}
+      }
+
+      async function cleanupOldSupabaseReports(days = 30) {
+        if (!state.supabase.url || !state.supabase.anonKey) return;
+        const baseUrl = state.supabase.url.replace(/\/+$/, '');
+        const now = new Date();
+        const cutoffDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - days);
+        const yyyy = cutoffDate.getFullYear();
+        const mm = String(cutoffDate.getMonth() + 1).padStart(2, '0');
+        const dd = String(cutoffDate.getDate()).padStart(2, '0');
+        const cutoffIso = `${yyyy}-${mm}-${dd}`;
+
+        try {
+          await fetch(
+            `${baseUrl}/rest/v1/daily_reports?report_date=lt.${encodeURIComponent(cutoffIso)}`,
+            {
+              method: 'DELETE',
+              headers: {
+                apikey: state.supabase.anonKey,
+                Authorization: `Bearer ${state.supabase.anonKey}`,
+                Prefer: 'return=minimal',
+              },
+            }
+          );
+        } catch (err) {
+          console.warn('Old report cleanup failed:', err);
+        }
+      }
+
+      async function autoConnectDatabaseOnStart() {
+        cleanupOldLocalReports(30);
+        if (!state.supabase.url || !state.supabase.anonKey) return;
+        state.supabase.connected = true;
+        updateSyncBadge();
+        await cleanupOldSupabaseReports(30);
+        startLoginScreenPasscodeSync();
       }
 
       function init() {
         try {
-          const savedTheme = localStorage.getItem(THEME_KEY);
-          if (savedTheme) applyTheme(savedTheme);
+          const t = localStorage.getItem(THEME_KEY);
+          if (t) applyTheme(t);
         } catch (e) {}
-
         loadPasscodes();
         loadSupabaseConfig();
-        fillSupabaseInputs();
+        loadRepPhoneSavedTags();
         state.report = loadLocalReportForDate(state.selectedDate);
         bindEvents();
-        syncRepLeaveUi();
         renderAll();
+        autoConnectDatabaseOnStart();
       }
 
       if (document.readyState === 'loading') {
